@@ -19,8 +19,8 @@ Minimum calibration size: 9 residuals for `alpha` 0.1 symmetric, 19 asymmetric. 
 
 ## `ts_conformal_calibrate` / `ts_conformal_apply_by`
 
-`ts_conformal_calibrate(backtest_table, group_col, actual_col, forecast_col, params := …)` → one calibration row per group (or one pooled row with `group_col` `NULL`).
-`ts_conformal_apply_by(forecast_table, group_col, date_col, forecast_col, calibration_table)` — the last argument is the calibration table's name. Each group uses its own row, else a pooled row if present. Output ends with `yhat`, `yhat_lower`, `yhat_upper`, `level` (= 1 − alpha).
+`ts_conformal_calibrate(backtest_table, group_col, actual_col, forecast_col, params := …)` → one calibration row per group (or one pooled row with `group_col` `NULL`): `group_col, method, conformity_score, coverage, nominal_level, n_calibration, calibration_insufficient`.
+`ts_conformal_apply_by(forecast_table, group_col, date_col, forecast_col, calibration_table)` — the last argument is the calibration table's name. Each group uses its own row, else a pooled row if present. Output: `group_col, date_col, point, lower, upper, method, conformity_score, yhat, yhat_lower, yhat_upper, level` (= 1 − alpha); the key columns are literally named `group_col` / `date_col`, whatever the input names.
 
 ## `ts_conformal_by`
 

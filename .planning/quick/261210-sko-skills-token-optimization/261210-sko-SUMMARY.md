@@ -25,9 +25,19 @@ Agents in the eval read the 5 descriptions plus 1–3 bodies and 0–3 reference
   skill synopsis keys are gone (signatures are `text` fences), stale `_ts_backtest_native`
   removed-name entry dropped.
 - Prose claims checked against `duckdb_functions()` / DESCRIBE.
-- Task eval: 10 tasks, each by a fresh agent seeing only the skills, SQL run against the build.
-  Round 1: 7 correct; T3, T7, T8 wrong or broken, T5/T6 binder errors. Fixed, then T3/T7/T8
-  re-run by fresh agents: all correct.
+- Task eval: 10 tasks, each by a fresh agent seeing only the skills, SQL run against the build,
+  scored with a fixed rubric (pass = runs and meets the task's key criterion).
+
+  | | old skills | new, round 1 | new, final |
+  |---|---|---|---|
+  | passes | 5/10 | 4/10 | 10/10 |
+  | agent tokens per task (avg) | 93.9 k | 74.8 k | — |
+
+  Old fails T3 T5 T6 T7 T8; new round 1 also T1 (HoltWinters as first pick, since fixed).
+  Final: T1 T2 T3 T5 T6 T7 T8 re-run on the final text; T4 T9 T10 passed in round 1.
+  T6 needed two more rounds: column names differ per function (`ts_cv_forecast_by` keeps the
+  date name, `ts_forecast_by` → `ds`, conformal outputs → literal `group_col`/`date_col`); the
+  backtest examples now use `daily_sales(product_id, date, quantity)` so the renames show.
 
 ## Facts fixed (several were wrong in the old skills too)
 
