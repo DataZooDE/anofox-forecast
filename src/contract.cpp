@@ -4,8 +4,15 @@
 #include "duckdb/catalog/catalog_entry/schema_catalog_entry.hpp"
 #include "duckdb/main/extension/extension_loader.hpp"
 #include "duckdb/parser/parsed_data/create_scalar_function_info.hpp"
+#include "duckdb/parser/parsed_data/create_aggregate_function_info.hpp"
+#include "duckdb/parser/parsed_data/create_table_function_info.hpp"
+#include "duckdb/catalog/catalog_entry/scalar_function_catalog_entry.hpp"
+#include "duckdb/catalog/catalog_entry/aggregate_function_catalog_entry.hpp"
+#include "duckdb/catalog/catalog_entry/table_function_catalog_entry.hpp"
 #include "duckdb/transaction/meta_transaction.hpp"
 #include "duckdb_compat.hpp"
+
+#include <functional>
 
 namespace duckdb {
 
@@ -76,6 +83,77 @@ void RegisterContractVersionFunction(ExtensionLoader &loader, const case_insensi
     loader.RegisterFunction(std::move(info));
 }
 
+static bool IsOwnFunctionName(const string &name) {
+    return StringUtil::StartsWith(name, "ts_") || StringUtil::StartsWith(name, "_ts_") ||
+           StringUtil::StartsWith(name, "anofox_fcst_");
+}
+
+// Every public ts_* function also exists as anofox_fcst_ts_* (Dual Registration,
+// docs/api/00-api-design.md). Table macros get theirs in RegisterTsTableMacros; this
+// pass adds the alias for any scalar, aggregate or table function registered without
+// one, so a new function cannot miss it (#329).
+// A FunctionSet holds functions by value on DuckDB 1.5 and as shared_ptr<const F> on 2.0.
+template <class F>
+static const F &FunctionOf(const F &f) {
+    return f;
+}
+template <class F>
+static const F &FunctionOf(const shared_ptr<const F> &f) {
+    return *f;
+}
+
+template <class ENTRY, class SET, class INFO>
+static void CollectAlias(CatalogEntry &entry, vector<std::function<void(ExtensionLoader &)>> &infos) {
+    auto &fn = entry.Cast<ENTRY>();
+    string alias = "anofox_fcst_" + string(NameOf(entry));
+    SET set(AsDuckName(alias));
+    for (auto &f : fn.functions.functions) {
+        auto copy = FunctionOf(f);
+        copy.name = AsDuckName(alias);
+        set.AddFunction(std::move(copy));
+    }
+    auto info = make_shared_ptr<INFO>(std::move(set));
+    info->alias_of = fn.name;
+    info->descriptions = fn.descriptions;
+    infos.push_back([info](ExtensionLoader &loader) { loader.RegisterFunction(*info); });
+}
+
+void RegisterMissingAliases(ExtensionLoader &loader) {
+    auto &schema = SystemMainSchema(loader);
+    case_insensitive_set_t names;
+    for (auto type : FUNCTION_CATALOG_TYPES) {
+        schema.Scan(type, [&](CatalogEntry &entry) { names.insert(NameOf(entry)); });
+    }
+    vector<std::function<void(ExtensionLoader &)>> infos;
+    case_insensitive_set_t seen;
+    // Scan(type) visits the shared function set, so dispatch on the entry's own type.
+    for (auto scan_type : FUNCTION_CATALOG_TYPES) {
+        schema.Scan(scan_type, [&](CatalogEntry &entry) {
+            string name = NameOf(entry);
+            if (!StringUtil::StartsWith(name, "ts_") || names.count("anofox_fcst_" + name) || !seen.insert(name).second) {
+                return;
+            }
+            switch (entry.type) {
+            case CatalogType::SCALAR_FUNCTION_ENTRY:
+                CollectAlias<ScalarFunctionCatalogEntry, ScalarFunctionSet, CreateScalarFunctionInfo>(entry, infos);
+                break;
+            case CatalogType::AGGREGATE_FUNCTION_ENTRY:
+                CollectAlias<AggregateFunctionCatalogEntry, AggregateFunctionSet, CreateAggregateFunctionInfo>(entry,
+                                                                                                             infos);
+                break;
+            case CatalogType::TABLE_FUNCTION_ENTRY:
+                CollectAlias<TableFunctionCatalogEntry, TableFunctionSet, CreateTableFunctionInfo>(entry, infos);
+                break;
+            default:
+                break;
+            }
+        });
+    }
+    for (auto &register_alias : infos) {
+        register_alias(loader);
+    }
+}
+
 void ApplyContractTags(ExtensionLoader &loader, const case_insensitive_set_t &preexisting) {
     case_insensitive_map_t<string> outputs;
     for (idx_t i = 0; CONTRACT_PRODUCERS[i].name != nullptr; i++) {
@@ -87,6 +165,11 @@ void ApplyContractTags(ExtensionLoader &loader, const case_insensitive_set_t &pr
             // anofox_contract_version() is shared by the whole anofox family;
             // whichever extension loads first registers it, untagged.
             if (preexisting.find(NameOf(entry)) != preexisting.end() || NameOf(entry) == "anofox_contract_version") {
+                return;
+            }
+            // Only this extension's own names: on DuckDB 2.0 the linked json extension
+            // registers its functions after the snapshot too (#328).
+            if (!IsOwnFunctionName(NameOf(entry))) {
                 return;
             }
             entry.tags["anofox.family"] = "forecast";

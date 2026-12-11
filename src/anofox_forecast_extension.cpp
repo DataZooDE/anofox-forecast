@@ -219,6 +219,7 @@ static void LoadInternal(ExtensionLoader &loader) {
     );
 #endif
 
+    RegisterMissingAliases(loader);
     ApplyContractTags(loader, preexisting_functions);
 
 	datazoo::RegisterBannerOption(loader);
