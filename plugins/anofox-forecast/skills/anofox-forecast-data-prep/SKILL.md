@@ -6,13 +6,13 @@ description: >
   NULLs, drop short, constant or all-zero series, trim leading or trailing
   zeros, difference a series, or combine, split and aggregate hierarchical
   keys (region, store, item).
-version: 2026.11.26
+version: 2026.12.11
 user-invocable: false
 ---
 
 # anofox_forecast — data preparation
 
-**Extension:** `anofox_forecast` v2026.11.26 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
+**Extension:** `anofox_forecast` v2026.12.11 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
 
 Forecasting, detection and `ts_cv_folds_by` need each series on a regular grid with no interior `NULL`s. A typical job: fill missing dates → impute → drop series that cannot be forecast → check (eda skill). It is done when every remaining series is gap-free and `ts_stats` shows `n_gaps = 0` and `n_nulls = 0`.
 

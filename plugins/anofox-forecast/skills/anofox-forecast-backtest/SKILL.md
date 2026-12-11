@@ -5,13 +5,13 @@ description: >
   extension. Use to cross-validate a model over time, compare models,
   compute accuracy metrics (MAE, RMSE, MAPE, MASE, coverage), or add
   calibrated prediction intervals by conformal prediction or bootstrap.
-version: 2026.11.26
+version: 2026.12.11
 user-invocable: false
 ---
 
 # anofox_forecast — backtesting, metrics, intervals
 
-**Extension:** `anofox_forecast` v2026.11.26 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
+**Extension:** `anofox_forecast` v2026.12.11 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
 
 A typical job: make folds from cleaned data → forecast every fold with each candidate model → score them per series → forecast with the winner → calibrate its intervals on the backtest residuals. It is done when the chosen model has a held-out score next to a simple baseline (`Naive` / `SeasonalNaive`).
 

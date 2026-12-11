@@ -10,6 +10,8 @@ use the semver numbering this project started with.
 
 ## [Unreleased]
 
+## [2026.12.11] - 2026-12-11 — outputs keep the caller's column names
+
 ### Changed (breaking)
 
 - **Outputs keep the caller's column names (#334, epic #340).** With input
@@ -52,6 +54,11 @@ use the semver numbering this project started with.
   expression. `ts_cv_hydrate_by` reads its folds by position (the layout it already
   required) and evaluates the expression on the source only. A test checks all 63 macros
   against a materialised key.
+- **Every `ts_*` function has its `anofox_fcst_` alias (#329).** 23 of them (among them
+  `ts_detrend`, `ts_features`, `ts_seasonal_strength`, `ts_combine_keys` and 11 period
+  estimators) had none; aliases are now registered for any `ts_*` function without one.
+- The Claude Code skills (`plugins/anofox-forecast/`) are organised around tasks, with
+  details in per-skill `reference/` files loaded on demand (#325).
 
 ### Fixed
 
@@ -67,6 +74,10 @@ use the semver numbering this project started with.
   `ts_cv_split_by` (which has none) and selected a feature hydrate does not return.
 - `ts_validate_timestamps_summary_by`'s `invalid_groups` list is ordered, so it is the
   same on every run (was in arbitrary order).
+- **Only our own functions carry `anofox.family = 'forecast'` (#328).** On DuckDB 2.0 the
+  tag also landed on 55 functions of the linked `json` extension (`json_*`, `->>`,
+  `to_json`, …).
+
 ## [2026.11.26] - 2026-11-26 — forecasting with given model parameters
 
 ### Added

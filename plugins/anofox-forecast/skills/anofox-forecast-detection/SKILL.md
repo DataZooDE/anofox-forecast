@@ -6,13 +6,13 @@ description: >
   seasonalities, measure or classify seasonality, detect changepoints and
   level shifts, find peaks and their timing, or decompose a series into
   trend, seasonal and remainder.
-version: 2026.11.26
+version: 2026.12.11
 user-invocable: false
 ---
 
 # anofox_forecast — detection and decomposition
 
-**Extension:** `anofox_forecast` v2026.11.26 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
+**Extension:** `anofox_forecast` v2026.12.11 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
 
 The `_by` table macros take `(source, group_col, date_col, value_col, …)` with `source` a table name string and return one row per group (or per point / event for `_long_by` / `_events_by` forms). They need the `json` extension; if it does not load by itself: `SET autoinstall_known_extensions = 1; SET autoload_known_extensions = 1;`.
 

@@ -6,13 +6,13 @@ description: >
   pick one of the 36 models, add exogenous regressors (promotions, weather),
   pool short series in a panel model, forecast several variables jointly
   (VAR), build an ensemble, fix model parameters, or explain a fitted model.
-version: 2026.11.26
+version: 2026.12.11
 user-invocable: false
 ---
 
 # anofox_forecast — models and forecasts
 
-**Extension:** `anofox_forecast` v2026.11.26 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
+**Extension:** `anofox_forecast` v2026.12.11 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
 
 A model is a method string (`'AutoETS'`, `'Theta'`, …) passed to a table macro that fits one model per series and returns `horizon` rows per series. A typical job: prepare the data (data-prep skill) → detect the seasonal period (detection skill) → forecast → backtest the choice (backtest skill). It is done when every series has its forecast rows and the model choice is backed by a backtest score.
 
