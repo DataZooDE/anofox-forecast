@@ -1,0 +1,148 @@
+## A. key columns in outputs (input: store, day, units)
+ts_adf_by                            group=caller     date=-                  value=-                      fc=[]
+ts_analyze_peak_timing               group=-          date=-                  value=-                      fc=[]
+ts_analyze_peak_timing_by            group=caller     date=-                  value=-                      fc=[]
+ts_auto_ensemble_inspect_by          group=caller     date=-                  value=-                      fc=[]
+ts_classify_seasonality              group=-          date=-                  value=-                      fc=[]
+ts_classify_seasonality_by           group=caller     date=-                  value=-                      fc=[]
+ts_conformal_apply_by                group=group_col  date=date_col           value=-                      fc=['point', 'lower', 'upper', 'yhat', 'yhat_lower', 'yhat_upper', 'level']
+ts_conformal_by                      group=group_col  date=date_col           value=-                      fc=['point', 'lower', 'upper', 'yhat', 'yhat_lower', 'yhat_upper', 'level']
+ts_conformal_calibrate               group=group_col  date=-                  value=-                      fc=[]
+ts_cv_folds_by                       group=caller     date=caller             value=caller                 fc=[]
+ts_cv_forecast_by                    group=caller     date=caller             value=y                      fc=['yhat', 'yhat_lower', 'yhat_upper', 'level']
+ts_cv_hydrate_by                     group=caller     date=caller             value=caller                 fc=[]
+ts_cv_split_by                       group=caller     date=caller             value=caller                 fc=[]
+ts_cv_split_folds_by                 group=-          date=-                  value=-                      fc=[]
+ts_cv_split_index_by                 group=group_col  date=date_col           value=-                      fc=[]
+ts_data_quality                      group=unique_id  date=-                  value=-                      fc=[]
+ts_data_quality_by                   group=unique_id  date=-                  value=-                      fc=[]
+ts_data_quality_summary              group=-          date=-                  value=-                      fc=[]
+ts_detect_changepoints               group=-          date=date_col           value=-                      fc=[]
+ts_detect_changepoints_by            group=caller     date=caller             value=-                      fc=[]
+ts_detect_changepoints_events_by     group=caller     date=caller             value=value                  fc=[]
+ts_detect_peaks                      group=-          date=-                  value=-                      fc=[]
+ts_detect_peaks_by                   group=caller     date=-                  value=-                      fc=[]
+ts_detect_peaks_long_by              group=caller     date=caller             value=value                  fc=[]
+ts_detect_periods                    group=-          date=-                  value=-                      fc=[]
+ts_detect_periods_by                 group=caller     date=-                  value=-                      fc=[]
+ts_detect_periods_long_by            group=caller     date=-                  value=-                      fc=[]
+ts_detrend_by                        group=caller     date=-                  value=-                      fc=[]
+ts_detrend_long_by                   group=caller     date=caller             value=value                  fc=[]
+ts_diff_by                           group=caller     date=caller             value=diff_value             fc=[]
+ts_drop_constant_by                  group=caller     date=caller             value=caller                 fc=[]
+ts_drop_edge_zeros_by                group=caller     date=caller             value=caller                 fc=[]
+ts_drop_gappy_by                     group=caller     date=caller             value=caller                 fc=[]
+ts_drop_leading_zeros_by             group=caller     date=caller             value=caller                 fc=[]
+ts_drop_short_by                     group=caller     date=caller             value=caller                 fc=[]
+ts_drop_trailing_zeros_by            group=caller     date=caller             value=caller                 fc=[]
+ts_drop_zeros_by                     group=caller     date=caller             value=caller                 fc=[]
+ts_durbin_watson_by                  group=caller     date=-                  value=-                      fc=[]
+ts_ensemble_inspect_by               group=caller     date=-                  value=-                      fc=[]
+ts_features_by                       group=caller     date=-                  value=-                      fc=[]
+ts_features_table                    group=-          date=-                  value=-                      fc=[]
+ts_fill_forward_by                   group=caller     date=caller             value=caller                 fc=[]
+ts_fill_gaps_by                      group=caller     date=caller             value=caller                 fc=[]
+ts_fill_nulls_backward_by            group=caller     date=caller             value=caller,filled_value    fc=[]
+ts_fill_nulls_const_by               group=caller     date=caller             value=caller,filled_value    fc=[]
+ts_fill_nulls_forward_by             group=caller     date=caller             value=caller,filled_value    fc=[]
+ts_fill_nulls_mean_by                group=caller     date=caller             value=caller,filled_value    fc=[]
+ts_fill_unknown_by                   group=group_col  date=date_col           value=-                      fc=[]
+ts_forecast                          group=-          date=-                  value=-                      fc=['point_forecasts', 'lower_bounds', 'upper_bounds']
+ts_forecast_by                       group=caller     date=ds                 value=-                      fc=['yhat', 'yhat_lower', 'yhat_upper', 'level']
+ts_forecast_ensemble_by              group=caller     date=ds                 value=-                      fc=['yhat', 'yhat_lower', 'yhat_upper', 'level']
+ts_forecast_exog                     group=-          date=-                  value=-                      fc=['point_forecasts', 'lower_bounds', 'upper_bounds']
+ts_forecast_exog_by                  group=id         date=ds                 value=-                      fc=['yhat', 'yhat_lower', 'yhat_upper', 'level']
+ts_forecast_explain_by               group=caller     date=-                  value=-                      fc=[]
+ts_forecast_explain_long_by          group=caller     date=ds                 value=value                  fc=[]
+ts_forecast_fitted_by                group=caller     date=caller             value=y                      fc=[]
+ts_forecast_inspect_by               group=caller     date=-                  value=-                      fc=[]
+ts_forecast_panel_by                 group=caller     date=caller             value=-                      fc=['yhat']
+ts_forecast_var_by                   group=id         date=caller             value=-                      fc=['forecast_value', 'yhat', 'yhat_lower', 'yhat_upper', 'level']
+ts_interval_width_by                 group=group_col  date=-                  value=-                      fc=[]
+ts_jarque_bera_by                    group=caller     date=-                  value=-                      fc=[]
+ts_kpss_by                           group=caller     date=-                  value=-                      fc=[]
+ts_ljung_box_by                      group=caller     date=-                  value=-                      fc=[]
+ts_mae_by                            group=-          date=-                  value=-                      fc=[]
+ts_mark_unknown_by                   group=caller     date=caller             value=caller                 fc=[]
+ts_metrics_by                        group=caller     date=-                  value=value                  fc=[]
+ts_mstl_decomposition_by             group=caller     date=-                  value=-                      fc=[]
+ts_mstl_decomposition_long_by        group=caller     date=caller             value=value                  fc=[]
+ts_quality_report                    group=-          date=-                  value=-                      fc=[]
+ts_residual_diagnostics_by           group=caller     date=-                  value=-                      fc=[]
+ts_stationarity_by                   group=caller     date=-                  value=-                      fc=[]
+ts_stats                             group=caller     date=-                  value=-                      fc=[]
+ts_stats_by                          group=caller     date=-                  value=-                      fc=[]
+ts_stats_summary                     group=-          date=-                  value=-                      fc=[]
+ts_validate_timestamps_by            group=group_col  date=-                  value=-                      fc=[]
+ts_validate_timestamps_summary_by    group=-          date=-                  value=-                      fc=[]
+
+## A-summary (group, date) -> count
+('caller', 'caller') 26
+('caller', '-') 22
+('-', '-') 13
+('group_col', 'date_col') 4
+('group_col', '-') 3
+('caller', 'ds') 3
+('unique_id', '-') 2
+('-', 'date_col') 1
+('id', 'ds') 1
+('id', 'caller') 1
+
+## B. parameter names
+first param: {'source': 82, 'forecast_results': 1, 'backtest_results': 2, 'ml_folds': 1, 'cv_folds': 1, 'source_table': 1, 'results': 1, 'stats_table': 2}
+group param: {'group_col': 61, 'unique_id_col': 3}
+value-ish params: {'value_col': 46, 'target_col': 15, 'actual_col': 14, 'forecast_col': 13, 'is_test_col': 1, 'difficulty_col': 3, 'point_forecast_col': 1, 'lower_col': 2, 'upper_col': 2, 'future_date_col': 2, 'pred1_col': 1, 'pred2_col': 1}
+params arg: {'no params': 57, 'params positional': 14, 'params named (default MAP{})': 20}
+
+## B2. method/horizon/frequency order
+ts_cv_folds_by                     ['horizon']  named=[]
+ts_cv_forecast_by                  ['method']  named=[]
+ts_cv_split_by                     ['horizon']  named=[]
+ts_cv_split_folds_by               ['horizon', 'frequency']  named=[]
+ts_cv_split_index_by               ['horizon', 'frequency']  named=[]
+ts_data_quality                    ['frequency']  named=[]
+ts_data_quality_by                 ['frequency']  named=[]
+ts_detrend_by                      ['method']  named=[]
+ts_detrend_long_by                 ['method']  named=["method='auto'"]
+ts_ensemble_inspect_by             ['members']  named=[]
+ts_fill_forward_by                 ['frequency']  named=[]
+ts_fill_forward_operator           ['frequency']  named=[]
+ts_fill_gaps_by                    ['frequency']  named=[]
+ts_forecast                        ['method', 'horizon']  named=[]
+ts_forecast_by                     ['method', 'horizon', 'frequency']  named=[]
+ts_forecast_ensemble_by            ['members', 'horizon', 'frequency']  named=[]
+ts_forecast_exog                   ['method', 'horizon']  named=["method='AutoARIMA'", 'horizon=12']
+ts_forecast_exog_by                ['frequency', 'method', 'horizon']  named=["method='AutoARIMA'", 'horizon=12']
+ts_forecast_explain_by             ['method', 'horizon']  named=[]
+ts_forecast_explain_long_by        ['method', 'horizon', 'frequency']  named=[]
+ts_forecast_fitted_by              ['method']  named=[]
+ts_forecast_inspect_by             ['method']  named=[]
+ts_forecast_panel_by               ['method', 'horizon', 'frequency']  named=[]
+ts_forecast_var_by                 ['horizon', 'frequency']  named=[]
+ts_stats                           ['frequency']  named=[]
+ts_stats_by                        ['frequency']  named=[]
+
+## C. naming
+suffix: {'none': 73, 'by': 66, 'agg': 7, 'summary': 2, 'events_by': 1, 'long_by': 5, 'list': 1, 'table': 1}
+multi-type names: {'ts_analyze_peak_timing': ['scalar', 'table_macro'], 'ts_classify_seasonality': ['scalar', 'table_macro'], 'ts_detect_peaks': ['scalar', 'table_macro']}
+_by without group param: ['ts_bias_by', 'ts_coverage_by', 'ts_forecast_var_by', 'ts_mae_by', 'ts_mape_by', 'ts_mase_by', 'ts_metrics_by', 'ts_mse_by', 'ts_quantile_loss_by', 'ts_r2_by', 'ts_rmae_by', 'ts_rmse_by', 'ts_smape_by']
+group param without _by: ['ts_conformal_calibrate', 'ts_data_quality', 'ts_data_quality_summary', 'ts_fill_forward_operator', 'ts_stats']
+X and X_by both exist: [('ts_adf', 'ts_adf_by'), ('ts_analyze_peak_timing', 'ts_analyze_peak_timing_by'), ('ts_bias', 'ts_bias_by'), ('ts_classify_seasonality', 'ts_classify_seasonality_by'), ('ts_conformal_apply', 'ts_conformal_apply_by'), ('ts_coverage', 'ts_coverage_by'), ('ts_data_quality', 'ts_data_quality_by'), ('ts_detect_changepoints', 'ts_detect_changepoints_by'), ('ts_detect_peaks', 'ts_detect_peaks_by'), ('ts_detect_periods', 'ts_detect_periods_by'), ('ts_detrend', 'ts_detrend_by'), ('ts_durbin_watson', 'ts_durbin_watson_by'), ('ts_features', 'ts_features_by'), ('ts_forecast', 'ts_forecast_by'), ('ts_forecast_exog', 'ts_forecast_exog_by'), ('ts_jarque_bera', 'ts_jarque_bera_by'), ('ts_kpss', 'ts_kpss_by'), ('ts_ljung_box', 'ts_ljung_box_by'), ('ts_mae', 'ts_mae_by'), ('ts_mape', 'ts_mape_by'), ('ts_mase', 'ts_mase_by'), ('ts_mse', 'ts_mse_by'), ('ts_quantile_loss', 'ts_quantile_loss_by'), ('ts_r2', 'ts_r2_by'), ('ts_residual_diagnostics', 'ts_residual_diagnostics_by'), ('ts_rmae', 'ts_rmae_by'), ('ts_rmse', 'ts_rmse_by'), ('ts_smape', 'ts_smape_by'), ('ts_stationarity', 'ts_stationarity_by'), ('ts_stats', 'ts_stats_by')]
+no alias: ['ts_aic_period', 'ts_autoperiod', 'ts_cfd_autoperiod', 'ts_combine_keys', 'ts_decompose_seasonal', 'ts_detect_amplitude_modulation', 'ts_detect_multiple_periods', 'ts_detect_seasonality_changes', 'ts_detrend', 'ts_estimate_backtest_memory', 'ts_estimate_period_acf', 'ts_estimate_period_fft', 'ts_features', 'ts_features_config_template', 'ts_features_list', 'ts_instantaneous_period', 'ts_lomb_scargle', 'ts_matrix_profile_period', 'ts_sazed_period', 'ts_seasonal_strength', 'ts_seasonal_strength_windowed', 'ts_ssa_period', 'ts_stl_period']
+tag polluted (sample): ['->>', 'array_to_json', 'from_json', 'from_json_strict', 'json', 'json_array', 'json_array_length', 'json_contains', 'json_copy_strftime_if_date', 'json_copy_strftime_if_timestamp', 'json_deep_merge', 'json_deserialize_sql'] ... total 55
+
+## D. forecast-like return structs
+ts_detect_changepoints_agg [['changepoint_probability']]
+ts_features [['abs_energy', 'absolute_sum_of_changes', 'agg_linear_trend_intercept', 'agg_linear_trend_rvalue', 'agg_linear_trend_slope', 'agg_linear_trend_stderr', 'approximate_entropy', 'autocorrelation_lag1', 'autocorrelation_lag10', 'autocorrelation_lag2', 'autocorrelation_lag3', 'autocorrelation_lag4']]
+ts_features_agg [['abs_energy', 'absolute_sum_of_changes', 'agg_linear_trend_intercept', 'agg_linear_trend_rvalue', 'agg_linear_trend_slope', 'agg_linear_trend_stderr', 'approximate_entropy', 'autocorrelation_lag1', 'autocorrelation_lag10', 'autocorrelation_lag2', 'autocorrelation_lag3', 'autocorrelation_lag4']]
+ts_forecast_agg [['forecast_step', 'forecast_timestamp', 'point_forecast', 'lower_90', 'upper_90', 'model_name', 'insample_fitted', 'residuals', 'aic', 'bic', 'mse', 'date_col_name']]
+ts_bootstrap_intervals [['point', 'lower', 'upper', 'coverage']]
+ts_bootstrap_quantiles [['point', 'quantiles']]
+ts_conformal_apply [['point', 'coverage', 'lower', 'upper']]
+ts_conformal_intervals [['lower', 'upper']]
+ts_conformal_learn [['strategy', 'alphas', 'state_vector', 'scores_lower', 'scores_upper', 'n_residuals']]
+ts_conformal_predict [['point', 'lower', 'upper', 'coverage', 'conformity_score', 'nominal_level', 'n_calibration']]
+ts_conformal_predict_asymmetric [['point', 'lower', 'upper', 'coverage', 'conformity_score', 'nominal_level', 'n_calibration']]
+ts_conformal_predict_per_step [['point', 'lower', 'upper', 'half_widths', 'coverage']]
+ts_detect_amplitude_modulation [['seasonal_strength', 'modulation_type', 'modulation_score', 'amplitude_trend', 'wavelet_amplitude', 'time_points', 'scale']]
+ts_detect_seasonality_changes [['change_type', 'strength_before', 'strength_after', 'n_changes', 'strength_curve']]

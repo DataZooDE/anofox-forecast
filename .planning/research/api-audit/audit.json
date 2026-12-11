@@ -1,0 +1,5209 @@
+{
+ "names": [
+  "ts_adf",
+  "ts_adf_by",
+  "ts_aggregate_hierarchy",
+  "ts_aic_period",
+  "ts_analyze_peak_timing",
+  "ts_analyze_peak_timing_by",
+  "ts_analyze_seasonality",
+  "ts_auto_ensemble_inspect_by",
+  "ts_autoperiod",
+  "ts_bias",
+  "ts_bias_by",
+  "ts_bootstrap_intervals",
+  "ts_bootstrap_quantiles",
+  "ts_cfd_autoperiod",
+  "ts_check_leakage",
+  "ts_classify_seasonality",
+  "ts_classify_seasonality_agg",
+  "ts_classify_seasonality_by",
+  "ts_combine_keys",
+  "ts_conformal_apply",
+  "ts_conformal_apply_by",
+  "ts_conformal_by",
+  "ts_conformal_calibrate",
+  "ts_conformal_coverage",
+  "ts_conformal_evaluate",
+  "ts_conformal_intervals",
+  "ts_conformal_learn",
+  "ts_conformal_predict",
+  "ts_conformal_predict_asymmetric",
+  "ts_conformal_predict_per_step",
+  "ts_conformal_quantile",
+  "ts_coverage",
+  "ts_coverage_by",
+  "ts_cv_folds_by",
+  "ts_cv_forecast_by",
+  "ts_cv_hydrate_by",
+  "ts_cv_split_by",
+  "ts_cv_split_folds_by",
+  "ts_cv_split_index_by",
+  "ts_data_quality",
+  "ts_data_quality_agg",
+  "ts_data_quality_by",
+  "ts_data_quality_summary",
+  "ts_decompose_seasonal",
+  "ts_detect_amplitude_modulation",
+  "ts_detect_changepoints",
+  "ts_detect_changepoints_agg",
+  "ts_detect_changepoints_by",
+  "ts_detect_changepoints_events_by",
+  "ts_detect_multiple_periods",
+  "ts_detect_peaks",
+  "ts_detect_peaks_by",
+  "ts_detect_peaks_long_by",
+  "ts_detect_periods",
+  "ts_detect_periods_agg",
+  "ts_detect_periods_by",
+  "ts_detect_periods_long_by",
+  "ts_detect_seasonality",
+  "ts_detect_seasonality_changes",
+  "ts_detrend",
+  "ts_detrend_by",
+  "ts_detrend_long_by",
+  "ts_diff_by",
+  "ts_drop_constant_by",
+  "ts_drop_edge_zeros_by",
+  "ts_drop_gappy_by",
+  "ts_drop_leading_zeros_by",
+  "ts_drop_short_by",
+  "ts_drop_trailing_zeros_by",
+  "ts_drop_zeros_by",
+  "ts_durbin_watson",
+  "ts_durbin_watson_by",
+  "ts_ensemble_inspect_by",
+  "ts_estimate_backtest_memory",
+  "ts_estimate_period_acf",
+  "ts_estimate_period_fft",
+  "ts_features",
+  "ts_features_agg",
+  "ts_features_by",
+  "ts_features_config_from_csv",
+  "ts_features_config_from_json",
+  "ts_features_config_template",
+  "ts_features_list",
+  "ts_features_table",
+  "ts_fill_forward_by",
+  "ts_fill_forward_operator",
+  "ts_fill_gaps_by",
+  "ts_fill_nulls_backward_by",
+  "ts_fill_nulls_const_by",
+  "ts_fill_nulls_forward_by",
+  "ts_fill_nulls_mean_by",
+  "ts_fill_unknown_by",
+  "ts_forecast",
+  "ts_forecast_agg",
+  "ts_forecast_by",
+  "ts_forecast_ensemble_by",
+  "ts_forecast_exog",
+  "ts_forecast_exog_by",
+  "ts_forecast_explain_by",
+  "ts_forecast_explain_long_by",
+  "ts_forecast_fitted_by",
+  "ts_forecast_inspect_by",
+  "ts_forecast_panel_by",
+  "ts_forecast_var_by",
+  "ts_instantaneous_period",
+  "ts_interval_width_by",
+  "ts_jarque_bera",
+  "ts_jarque_bera_by",
+  "ts_kpss",
+  "ts_kpss_by",
+  "ts_ljung_box",
+  "ts_ljung_box_by",
+  "ts_lomb_scargle",
+  "ts_mae",
+  "ts_mae_by",
+  "ts_mape",
+  "ts_mape_by",
+  "ts_mark_unknown_by",
+  "ts_mase",
+  "ts_mase_by",
+  "ts_matrix_profile_period",
+  "ts_mean_interval_width",
+  "ts_metrics_by",
+  "ts_mqloss",
+  "ts_mse",
+  "ts_mse_by",
+  "ts_mstl_decomposition_by",
+  "ts_mstl_decomposition_long_by",
+  "ts_quality_report",
+  "ts_quantile_loss",
+  "ts_quantile_loss_by",
+  "ts_r2",
+  "ts_r2_by",
+  "ts_residual_diagnostics",
+  "ts_residual_diagnostics_by",
+  "ts_rmae",
+  "ts_rmae_by",
+  "ts_rmse",
+  "ts_rmse_by",
+  "ts_sazed_period",
+  "ts_seasonal_strength",
+  "ts_seasonal_strength_windowed",
+  "ts_smape",
+  "ts_smape_by",
+  "ts_split_keys",
+  "ts_ssa_period",
+  "ts_stationarity",
+  "ts_stationarity_by",
+  "ts_stats",
+  "ts_stats_agg",
+  "ts_stats_by",
+  "ts_stats_summary",
+  "ts_stl_period",
+  "ts_validate_separator",
+  "ts_validate_timestamps_by",
+  "ts_validate_timestamps_summary_by"
+ ],
+ "types": {
+  "ts_classify_seasonality_agg": [
+   "aggregate"
+  ],
+  "ts_data_quality_agg": [
+   "aggregate"
+  ],
+  "ts_detect_changepoints_agg": [
+   "aggregate"
+  ],
+  "ts_detect_periods_agg": [
+   "aggregate"
+  ],
+  "ts_features": [
+   "aggregate"
+  ],
+  "ts_features_agg": [
+   "aggregate"
+  ],
+  "ts_forecast_agg": [
+   "aggregate"
+  ],
+  "ts_stats_agg": [
+   "aggregate"
+  ],
+  "ts_adf": [
+   "scalar"
+  ],
+  "ts_aic_period": [
+   "scalar"
+  ],
+  "ts_analyze_peak_timing": [
+   "scalar",
+   "table_macro"
+  ],
+  "ts_analyze_seasonality": [
+   "scalar"
+  ],
+  "ts_autoperiod": [
+   "scalar"
+  ],
+  "ts_bias": [
+   "scalar"
+  ],
+  "ts_bootstrap_intervals": [
+   "scalar"
+  ],
+  "ts_bootstrap_quantiles": [
+   "scalar"
+  ],
+  "ts_cfd_autoperiod": [
+   "scalar"
+  ],
+  "ts_classify_seasonality": [
+   "scalar",
+   "table_macro"
+  ],
+  "ts_conformal_apply": [
+   "scalar"
+  ],
+  "ts_conformal_coverage": [
+   "scalar"
+  ],
+  "ts_conformal_evaluate": [
+   "scalar"
+  ],
+  "ts_conformal_intervals": [
+   "scalar"
+  ],
+  "ts_conformal_learn": [
+   "scalar"
+  ],
+  "ts_conformal_predict": [
+   "scalar"
+  ],
+  "ts_conformal_predict_asymmetric": [
+   "scalar"
+  ],
+  "ts_conformal_predict_per_step": [
+   "scalar"
+  ],
+  "ts_conformal_quantile": [
+   "scalar"
+  ],
+  "ts_coverage": [
+   "scalar"
+  ],
+  "ts_decompose_seasonal": [
+   "scalar"
+  ],
+  "ts_detect_amplitude_modulation": [
+   "scalar"
+  ],
+  "ts_detect_multiple_periods": [
+   "scalar"
+  ],
+  "ts_detect_peaks": [
+   "scalar",
+   "table_macro"
+  ],
+  "ts_detect_seasonality": [
+   "scalar"
+  ],
+  "ts_detect_seasonality_changes": [
+   "scalar"
+  ],
+  "ts_detrend": [
+   "scalar"
+  ],
+  "ts_durbin_watson": [
+   "scalar"
+  ],
+  "ts_estimate_backtest_memory": [
+   "scalar"
+  ],
+  "ts_estimate_period_acf": [
+   "scalar"
+  ],
+  "ts_estimate_period_fft": [
+   "scalar"
+  ],
+  "ts_features_config_from_csv": [
+   "scalar"
+  ],
+  "ts_features_config_from_json": [
+   "scalar"
+  ],
+  "ts_instantaneous_period": [
+   "scalar"
+  ],
+  "ts_jarque_bera": [
+   "scalar"
+  ],
+  "ts_kpss": [
+   "scalar"
+  ],
+  "ts_ljung_box": [
+   "scalar"
+  ],
+  "ts_lomb_scargle": [
+   "scalar"
+  ],
+  "ts_mae": [
+   "scalar"
+  ],
+  "ts_mape": [
+   "scalar"
+  ],
+  "ts_mase": [
+   "scalar"
+  ],
+  "ts_matrix_profile_period": [
+   "scalar"
+  ],
+  "ts_mean_interval_width": [
+   "scalar"
+  ],
+  "ts_mqloss": [
+   "scalar"
+  ],
+  "ts_mse": [
+   "scalar"
+  ],
+  "ts_quantile_loss": [
+   "scalar"
+  ],
+  "ts_r2": [
+   "scalar"
+  ],
+  "ts_residual_diagnostics": [
+   "scalar"
+  ],
+  "ts_rmae": [
+   "scalar"
+  ],
+  "ts_rmse": [
+   "scalar"
+  ],
+  "ts_sazed_period": [
+   "scalar"
+  ],
+  "ts_seasonal_strength": [
+   "scalar"
+  ],
+  "ts_seasonal_strength_windowed": [
+   "scalar"
+  ],
+  "ts_smape": [
+   "scalar"
+  ],
+  "ts_ssa_period": [
+   "scalar"
+  ],
+  "ts_stationarity": [
+   "scalar"
+  ],
+  "ts_stl_period": [
+   "scalar"
+  ],
+  "ts_combine_keys": [
+   "table"
+  ],
+  "ts_features_config_template": [
+   "table"
+  ],
+  "ts_features_list": [
+   "table"
+  ],
+  "ts_adf_by": [
+   "table_macro"
+  ],
+  "ts_aggregate_hierarchy": [
+   "table_macro"
+  ],
+  "ts_analyze_peak_timing_by": [
+   "table_macro"
+  ],
+  "ts_auto_ensemble_inspect_by": [
+   "table_macro"
+  ],
+  "ts_bias_by": [
+   "table_macro"
+  ],
+  "ts_check_leakage": [
+   "table_macro"
+  ],
+  "ts_classify_seasonality_by": [
+   "table_macro"
+  ],
+  "ts_conformal_apply_by": [
+   "table_macro"
+  ],
+  "ts_conformal_by": [
+   "table_macro"
+  ],
+  "ts_conformal_calibrate": [
+   "table_macro"
+  ],
+  "ts_coverage_by": [
+   "table_macro"
+  ],
+  "ts_cv_folds_by": [
+   "table_macro"
+  ],
+  "ts_cv_forecast_by": [
+   "table_macro"
+  ],
+  "ts_cv_hydrate_by": [
+   "table_macro"
+  ],
+  "ts_cv_split_by": [
+   "table_macro"
+  ],
+  "ts_cv_split_folds_by": [
+   "table_macro"
+  ],
+  "ts_cv_split_index_by": [
+   "table_macro"
+  ],
+  "ts_data_quality": [
+   "table_macro"
+  ],
+  "ts_data_quality_by": [
+   "table_macro"
+  ],
+  "ts_data_quality_summary": [
+   "table_macro"
+  ],
+  "ts_detect_changepoints": [
+   "table_macro"
+  ],
+  "ts_detect_changepoints_by": [
+   "table_macro"
+  ],
+  "ts_detect_changepoints_events_by": [
+   "table_macro"
+  ],
+  "ts_detect_peaks_by": [
+   "table_macro"
+  ],
+  "ts_detect_peaks_long_by": [
+   "table_macro"
+  ],
+  "ts_detect_periods": [
+   "table_macro"
+  ],
+  "ts_detect_periods_by": [
+   "table_macro"
+  ],
+  "ts_detect_periods_long_by": [
+   "table_macro"
+  ],
+  "ts_detrend_by": [
+   "table_macro"
+  ],
+  "ts_detrend_long_by": [
+   "table_macro"
+  ],
+  "ts_diff_by": [
+   "table_macro"
+  ],
+  "ts_drop_constant_by": [
+   "table_macro"
+  ],
+  "ts_drop_edge_zeros_by": [
+   "table_macro"
+  ],
+  "ts_drop_gappy_by": [
+   "table_macro"
+  ],
+  "ts_drop_leading_zeros_by": [
+   "table_macro"
+  ],
+  "ts_drop_short_by": [
+   "table_macro"
+  ],
+  "ts_drop_trailing_zeros_by": [
+   "table_macro"
+  ],
+  "ts_drop_zeros_by": [
+   "table_macro"
+  ],
+  "ts_durbin_watson_by": [
+   "table_macro"
+  ],
+  "ts_ensemble_inspect_by": [
+   "table_macro"
+  ],
+  "ts_features_by": [
+   "table_macro"
+  ],
+  "ts_features_table": [
+   "table_macro"
+  ],
+  "ts_fill_forward_by": [
+   "table_macro"
+  ],
+  "ts_fill_forward_operator": [
+   "table_macro"
+  ],
+  "ts_fill_gaps_by": [
+   "table_macro"
+  ],
+  "ts_fill_nulls_backward_by": [
+   "table_macro"
+  ],
+  "ts_fill_nulls_const_by": [
+   "table_macro"
+  ],
+  "ts_fill_nulls_forward_by": [
+   "table_macro"
+  ],
+  "ts_fill_nulls_mean_by": [
+   "table_macro"
+  ],
+  "ts_fill_unknown_by": [
+   "table_macro"
+  ],
+  "ts_forecast": [
+   "table_macro"
+  ],
+  "ts_forecast_by": [
+   "table_macro"
+  ],
+  "ts_forecast_ensemble_by": [
+   "table_macro"
+  ],
+  "ts_forecast_exog": [
+   "table_macro"
+  ],
+  "ts_forecast_exog_by": [
+   "table_macro"
+  ],
+  "ts_forecast_explain_by": [
+   "table_macro"
+  ],
+  "ts_forecast_explain_long_by": [
+   "table_macro"
+  ],
+  "ts_forecast_fitted_by": [
+   "table_macro"
+  ],
+  "ts_forecast_inspect_by": [
+   "table_macro"
+  ],
+  "ts_forecast_panel_by": [
+   "table_macro"
+  ],
+  "ts_forecast_var_by": [
+   "table_macro"
+  ],
+  "ts_interval_width_by": [
+   "table_macro"
+  ],
+  "ts_jarque_bera_by": [
+   "table_macro"
+  ],
+  "ts_kpss_by": [
+   "table_macro"
+  ],
+  "ts_ljung_box_by": [
+   "table_macro"
+  ],
+  "ts_mae_by": [
+   "table_macro"
+  ],
+  "ts_mape_by": [
+   "table_macro"
+  ],
+  "ts_mark_unknown_by": [
+   "table_macro"
+  ],
+  "ts_mase_by": [
+   "table_macro"
+  ],
+  "ts_metrics_by": [
+   "table_macro"
+  ],
+  "ts_mse_by": [
+   "table_macro"
+  ],
+  "ts_mstl_decomposition_by": [
+   "table_macro"
+  ],
+  "ts_mstl_decomposition_long_by": [
+   "table_macro"
+  ],
+  "ts_quality_report": [
+   "table_macro"
+  ],
+  "ts_quantile_loss_by": [
+   "table_macro"
+  ],
+  "ts_r2_by": [
+   "table_macro"
+  ],
+  "ts_residual_diagnostics_by": [
+   "table_macro"
+  ],
+  "ts_rmae_by": [
+   "table_macro"
+  ],
+  "ts_rmse_by": [
+   "table_macro"
+  ],
+  "ts_smape_by": [
+   "table_macro"
+  ],
+  "ts_split_keys": [
+   "table_macro"
+  ],
+  "ts_stationarity_by": [
+   "table_macro"
+  ],
+  "ts_stats": [
+   "table_macro"
+  ],
+  "ts_stats_by": [
+   "table_macro"
+  ],
+  "ts_stats_summary": [
+   "table_macro"
+  ],
+  "ts_validate_separator": [
+   "table_macro"
+  ],
+  "ts_validate_timestamps_by": [
+   "table_macro"
+  ],
+  "ts_validate_timestamps_summary_by": [
+   "table_macro"
+  ]
+ },
+ "macro_params": {
+  "ts_stats": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "frequency"
+   ],
+   "named": [
+    {
+     "name": "seasonal_period",
+     "default": "0"
+    }
+   ]
+  },
+  "ts_quality_report": {
+   "positional": [
+    "stats_table",
+    "min_length"
+   ],
+   "named": []
+  },
+  "ts_stats_summary": {
+   "positional": [
+    "stats_table"
+   ],
+   "named": []
+  },
+  "ts_data_quality": {
+   "positional": [
+    "source",
+    "unique_id_col",
+    "date_col",
+    "value_col",
+    "n_short",
+    "frequency"
+   ],
+   "named": []
+  },
+  "ts_data_quality_summary": {
+   "positional": [
+    "source",
+    "unique_id_col",
+    "date_col",
+    "value_col",
+    "n_short"
+   ],
+   "named": []
+  },
+  "ts_drop_constant_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_drop_short_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "min_length"
+   ],
+   "named": []
+  },
+  "ts_drop_leading_zeros_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_drop_trailing_zeros_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_drop_edge_zeros_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_fill_nulls_const_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "fill_value"
+   ],
+   "named": []
+  },
+  "ts_fill_nulls_forward_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_fill_nulls_backward_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_fill_nulls_mean_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_diff_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "diff_order"
+   ],
+   "named": [
+    {
+     "name": "seasonal_lag",
+     "default": "1"
+    }
+   ]
+  },
+  "ts_fill_gaps_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "frequency"
+   ],
+   "named": []
+  },
+  "ts_fill_forward_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "target_date",
+    "frequency"
+   ],
+   "named": []
+  },
+  "ts_fill_forward_operator": {
+   "positional": [
+    "source_table",
+    "group_col",
+    "date_col",
+    "value_col",
+    "target_date",
+    "frequency"
+   ],
+   "named": []
+  },
+  "ts_drop_gappy_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "value_col",
+    "max_gap_ratio"
+   ],
+   "named": []
+  },
+  "ts_drop_zeros_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_mstl_decomposition_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_detrend_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "method"
+   ],
+   "named": []
+  },
+  "ts_mstl_decomposition_long_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_detrend_long_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "method",
+     "default": "'auto'"
+    }
+   ]
+  },
+  "ts_detect_peaks_long_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_detect_periods_long_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast_fitted_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "method"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast_explain_long_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "method",
+    "horizon",
+    "frequency"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_classify_seasonality_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "period"
+   ],
+   "named": []
+  },
+  "ts_detect_changepoints": {
+   "positional": [
+    "source",
+    "date_col",
+    "value_col",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_detect_changepoints_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_detect_changepoints_events_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast": {
+   "positional": [
+    "source",
+    "date_col",
+    "target_col",
+    "method",
+    "horizon"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "method",
+    "horizon",
+    "frequency"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast_ensemble_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "members",
+    "horizon",
+    "frequency"
+   ],
+   "named": [
+    {
+     "name": "combination_method",
+     "default": "''"
+    },
+    {
+     "name": "seasonal_period",
+     "default": "0"
+    },
+    {
+     "name": "confidence_level",
+     "default": "0.90"
+    }
+   ]
+  },
+  "ts_ensemble_inspect_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "members"
+   ],
+   "named": [
+    {
+     "name": "combination_method",
+     "default": "''"
+    },
+    {
+     "name": "seasonal_period",
+     "default": "0"
+    }
+   ]
+  },
+  "ts_auto_ensemble_inspect_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col"
+   ],
+   "named": [
+    {
+     "name": "top_k",
+     "default": "3"
+    },
+    {
+     "name": "combination_method",
+     "default": "''"
+    },
+    {
+     "name": "seasonal_period",
+     "default": "0"
+    }
+   ]
+  },
+  "ts_forecast_panel_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "method",
+    "horizon",
+    "frequency"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast_var_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "value_cols",
+    "horizon",
+    "frequency"
+   ],
+   "named": [
+    {
+     "name": "p",
+     "default": "1"
+    },
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast_inspect_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "method"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast_explain_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "method",
+    "horizon"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_cv_forecast_by": {
+   "positional": [
+    "ml_folds",
+    "group_col",
+    "date_col",
+    "target_col",
+    "method"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast_exog": {
+   "positional": [
+    "source",
+    "date_col",
+    "target_col",
+    "xreg_cols",
+    "future_source",
+    "future_date_col",
+    "future_xreg_cols"
+   ],
+   "named": [
+    {
+     "name": "method",
+     "default": "'AutoARIMA'"
+    },
+    {
+     "name": "horizon",
+     "default": "12"
+    },
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_forecast_exog_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "xreg_cols",
+    "future_source",
+    "future_date_col",
+    "future_xreg_cols",
+    "frequency"
+   ],
+   "named": [
+    {
+     "name": "method",
+     "default": "'AutoARIMA'"
+    },
+    {
+     "name": "horizon",
+     "default": "12"
+    },
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_mark_unknown_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "cutoff_date"
+   ],
+   "named": []
+  },
+  "ts_fill_unknown_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "cutoff_date",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_validate_timestamps_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "expected_timestamps"
+   ],
+   "named": []
+  },
+  "ts_validate_timestamps_summary_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "expected_timestamps"
+   ],
+   "named": []
+  },
+  "ts_cv_split_folds_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "training_end_times",
+    "horizon",
+    "frequency",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_cv_split_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "training_end_times",
+    "horizon"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_cv_split_index_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "training_end_times",
+    "horizon",
+    "frequency",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_check_leakage": {
+   "positional": [
+    "source",
+    "is_test_col",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_cv_folds_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "target_col",
+    "n_folds",
+    "horizon"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_cv_hydrate_by": {
+   "positional": [
+    "cv_folds",
+    "source",
+    "group_col",
+    "date_col",
+    "unknown_features"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    }
+   ]
+  },
+  "ts_conformal_by": {
+   "positional": [
+    "backtest_results",
+    "group_col",
+    "date_col",
+    "actual_col",
+    "forecast_col",
+    "point_forecast_col"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    },
+    {
+     "name": "difficulty_col",
+     "default": "NULL"
+    }
+   ]
+  },
+  "ts_conformal_calibrate": {
+   "positional": [
+    "backtest_results",
+    "group_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": [
+    {
+     "name": "params",
+     "default": "MAP{}"
+    },
+    {
+     "name": "difficulty_col",
+     "default": "NULL"
+    }
+   ]
+  },
+  "ts_conformal_apply_by": {
+   "positional": [
+    "forecast_results",
+    "group_col",
+    "date_col",
+    "forecast_col",
+    "calibration"
+   ],
+   "named": [
+    {
+     "name": "difficulty_col",
+     "default": "NULL"
+    }
+   ]
+  },
+  "ts_interval_width_by": {
+   "positional": [
+    "results",
+    "group_col",
+    "date_col",
+    "lower_col",
+    "upper_col"
+   ],
+   "named": []
+  },
+  "ts_aggregate_hierarchy": {
+   "positional": [
+    "source",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_split_keys": {
+   "positional": [
+    "source"
+   ],
+   "named": [
+    {
+     "name": "separator",
+     "default": "'|'"
+    },
+    {
+     "name": "columns",
+     "default": "NULL"
+    }
+   ]
+  },
+  "ts_validate_separator": {
+   "positional": [
+    "source"
+   ],
+   "named": [
+    {
+     "name": "separator",
+     "default": "'|'"
+    }
+   ]
+  },
+  "ts_stats_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "frequency"
+   ],
+   "named": [
+    {
+     "name": "seasonal_period",
+     "default": "0"
+    }
+   ]
+  },
+  "ts_data_quality_by": {
+   "positional": [
+    "source",
+    "unique_id_col",
+    "date_col",
+    "value_col",
+    "n_short",
+    "frequency"
+   ],
+   "named": []
+  },
+  "ts_features_table": {
+   "positional": [
+    "source",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_features_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_classify_seasonality": {
+   "positional": [
+    "source",
+    "date_col",
+    "value_col",
+    "period"
+   ],
+   "named": []
+  },
+  "ts_detect_periods": {
+   "positional": [
+    "source",
+    "date_col",
+    "value_col",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_detect_periods_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_detect_peaks_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_detect_peaks": {
+   "positional": [
+    "source",
+    "date_col",
+    "value_col",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_analyze_peak_timing_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col",
+    "period",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_analyze_peak_timing": {
+   "positional": [
+    "source",
+    "date_col",
+    "value_col",
+    "period",
+    "params"
+   ],
+   "named": []
+  },
+  "ts_mae_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": []
+  },
+  "ts_mse_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": []
+  },
+  "ts_rmse_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": []
+  },
+  "ts_mape_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": []
+  },
+  "ts_smape_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": []
+  },
+  "ts_r2_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": []
+  },
+  "ts_bias_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": []
+  },
+  "ts_mase_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": [
+    {
+     "name": "seasonal_period",
+     "default": "1"
+    }
+   ]
+  },
+  "ts_metrics_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col"
+   ],
+   "named": [
+    {
+     "name": "metrics",
+     "default": "['mae', 'mse', 'rmse', 'mape', 'smape', 'r2', 'bias']"
+    },
+    {
+     "name": "seasonal_period",
+     "default": "1"
+    }
+   ]
+  },
+  "ts_rmae_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "pred1_col",
+    "pred2_col"
+   ],
+   "named": []
+  },
+  "ts_coverage_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "lower_col",
+    "upper_col"
+   ],
+   "named": []
+  },
+  "ts_quantile_loss_by": {
+   "positional": [
+    "source",
+    "date_col",
+    "actual_col",
+    "forecast_col",
+    "quantile"
+   ],
+   "named": []
+  },
+  "ts_adf_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "max_lags",
+     "default": "-1"
+    },
+    {
+     "name": "regression",
+     "default": "'c'"
+    }
+   ]
+  },
+  "ts_kpss_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "lags",
+     "default": "-1"
+    },
+    {
+     "name": "regression",
+     "default": "'c'"
+    }
+   ]
+  },
+  "ts_stationarity_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "regression",
+     "default": "'c'"
+    }
+   ]
+  },
+  "ts_ljung_box_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "lags",
+     "default": "-1"
+    },
+    {
+     "name": "fitted_params",
+     "default": "0"
+    }
+   ]
+  },
+  "ts_durbin_watson_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_jarque_bera_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": []
+  },
+  "ts_residual_diagnostics_by": {
+   "positional": [
+    "source",
+    "group_col",
+    "date_col",
+    "value_col"
+   ],
+   "named": [
+    {
+     "name": "alpha",
+     "default": "0.05"
+    }
+   ]
+  }
+ },
+ "outcols": {
+  "ts_adf_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "adf",
+     "STRUCT(statistic DOUBLE, p_value DOUBLE, lags BIGINT, is_stationary BOOLEAN, cv_1pct DOUBLE, cv_5pct DOUBLE, cv_10pct DOUBLE, \"method\" VARCHAR)"
+    ]
+   ]
+  },
+  "ts_analyze_peak_timing_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "n_peaks",
+     "BIGINT"
+    ],
+    [
+     "peak_times",
+     "DOUBLE[]"
+    ],
+    [
+     "variability_score",
+     "DOUBLE"
+    ],
+    [
+     "is_stable",
+     "BOOLEAN"
+    ]
+   ]
+  },
+  "ts_auto_ensemble_inspect_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "member_name",
+     "VARCHAR"
+    ],
+    [
+     "weight",
+     "DOUBLE"
+    ],
+    [
+     "score",
+     "DOUBLE"
+    ],
+    [
+     "rank",
+     "BIGINT"
+    ]
+   ]
+  },
+  "ts_classify_seasonality_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "timing_classification",
+     "VARCHAR"
+    ],
+    [
+     "modulation_type",
+     "VARCHAR"
+    ],
+    [
+     "has_stable_timing",
+     "BOOLEAN"
+    ],
+    [
+     "timing_variability",
+     "DOUBLE"
+    ],
+    [
+     "seasonal_strength",
+     "DOUBLE"
+    ],
+    [
+     "is_seasonal",
+     "BOOLEAN"
+    ],
+    [
+     "cycle_strengths",
+     "DOUBLE[]"
+    ],
+    [
+     "weak_seasons",
+     "BIGINT[]"
+    ]
+   ]
+  },
+  "ts_conformal_apply_by": {
+   "columns": [
+    [
+     "group_col",
+     "VARCHAR"
+    ],
+    [
+     "date_col",
+     "DATE"
+    ],
+    [
+     "point",
+     "DOUBLE"
+    ],
+    [
+     "lower",
+     "DOUBLE"
+    ],
+    [
+     "upper",
+     "DOUBLE"
+    ],
+    [
+     "method",
+     "VARCHAR"
+    ],
+    [
+     "conformity_score",
+     "DOUBLE"
+    ],
+    [
+     "yhat",
+     "DOUBLE"
+    ],
+    [
+     "yhat_lower",
+     "DOUBLE"
+    ],
+    [
+     "yhat_upper",
+     "DOUBLE"
+    ],
+    [
+     "level",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_conformal_by": {
+   "columns": [
+    [
+     "group_col",
+     "VARCHAR"
+    ],
+    [
+     "date_col",
+     "DATE"
+    ],
+    [
+     "point",
+     "DOUBLE"
+    ],
+    [
+     "lower",
+     "DOUBLE"
+    ],
+    [
+     "upper",
+     "DOUBLE"
+    ],
+    [
+     "coverage",
+     "DOUBLE"
+    ],
+    [
+     "nominal_level",
+     "DOUBLE"
+    ],
+    [
+     "conformity_score",
+     "DOUBLE"
+    ],
+    [
+     "n_calibration",
+     "BIGINT"
+    ],
+    [
+     "calibration_insufficient",
+     "BOOLEAN"
+    ],
+    [
+     "method",
+     "VARCHAR"
+    ],
+    [
+     "yhat",
+     "DOUBLE"
+    ],
+    [
+     "yhat_lower",
+     "DOUBLE"
+    ],
+    [
+     "yhat_upper",
+     "DOUBLE"
+    ],
+    [
+     "level",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_conformal_calibrate": {
+   "columns": [
+    [
+     "group_col",
+     "VARCHAR"
+    ],
+    [
+     "method",
+     "VARCHAR"
+    ],
+    [
+     "conformity_score",
+     "DOUBLE"
+    ],
+    [
+     "coverage",
+     "DOUBLE"
+    ],
+    [
+     "nominal_level",
+     "DOUBLE"
+    ],
+    [
+     "n_calibration",
+     "BIGINT"
+    ],
+    [
+     "calibration_insufficient",
+     "BOOLEAN"
+    ]
+   ]
+  },
+  "ts_cv_folds_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "fold_id",
+     "BIGINT"
+    ],
+    [
+     "split",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_cv_forecast_by": {
+   "columns": [
+    [
+     "fold_id",
+     "BIGINT"
+    ],
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "y",
+     "DOUBLE"
+    ],
+    [
+     "split",
+     "VARCHAR"
+    ],
+    [
+     "yhat",
+     "DOUBLE"
+    ],
+    [
+     "yhat_lower",
+     "DOUBLE"
+    ],
+    [
+     "yhat_upper",
+     "DOUBLE"
+    ],
+    [
+     "model_name",
+     "VARCHAR"
+    ],
+    [
+     "level",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_cv_hydrate_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "fold_id",
+     "BIGINT"
+    ],
+    [
+     "split",
+     "VARCHAR"
+    ],
+    [
+     "promo",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_cv_split_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "fold_id",
+     "BIGINT"
+    ],
+    [
+     "split",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_cv_split_folds_by": {
+   "columns": [
+    [
+     "fold_id",
+     "BIGINT"
+    ],
+    [
+     "train_start",
+     "TIMESTAMP"
+    ],
+    [
+     "train_end",
+     "TIMESTAMP"
+    ],
+    [
+     "test_start",
+     "TIMESTAMP"
+    ],
+    [
+     "test_end",
+     "TIMESTAMP"
+    ],
+    [
+     "horizon",
+     "BIGINT"
+    ],
+    [
+     "gap",
+     "BIGINT"
+    ],
+    [
+     "embargo",
+     "BIGINT"
+    ]
+   ]
+  },
+  "ts_cv_split_index_by": {
+   "columns": [
+    [
+     "group_col",
+     "VARCHAR"
+    ],
+    [
+     "date_col",
+     "TIMESTAMP"
+    ],
+    [
+     "fold_id",
+     "BIGINT"
+    ],
+    [
+     "split",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_data_quality": {
+   "columns": [
+    [
+     "unique_id",
+     "VARCHAR"
+    ],
+    [
+     "structural_score",
+     "DOUBLE"
+    ],
+    [
+     "temporal_score",
+     "DOUBLE"
+    ],
+    [
+     "magnitude_score",
+     "DOUBLE"
+    ],
+    [
+     "behavioral_score",
+     "DOUBLE"
+    ],
+    [
+     "overall_score",
+     "DOUBLE"
+    ],
+    [
+     "n_gaps",
+     "UBIGINT"
+    ],
+    [
+     "n_gap_runs",
+     "UBIGINT"
+    ],
+    [
+     "n_missing",
+     "UBIGINT"
+    ],
+    [
+     "is_constant",
+     "BOOLEAN"
+    ],
+    [
+     "is_short",
+     "BOOLEAN"
+    ]
+   ]
+  },
+  "ts_data_quality_by": {
+   "columns": [
+    [
+     "unique_id",
+     "VARCHAR"
+    ],
+    [
+     "structural_score",
+     "DOUBLE"
+    ],
+    [
+     "temporal_score",
+     "DOUBLE"
+    ],
+    [
+     "magnitude_score",
+     "DOUBLE"
+    ],
+    [
+     "behavioral_score",
+     "DOUBLE"
+    ],
+    [
+     "overall_score",
+     "DOUBLE"
+    ],
+    [
+     "n_gaps",
+     "UBIGINT"
+    ],
+    [
+     "n_gap_runs",
+     "UBIGINT"
+    ],
+    [
+     "n_missing",
+     "UBIGINT"
+    ],
+    [
+     "is_constant",
+     "BOOLEAN"
+    ],
+    [
+     "is_short",
+     "BOOLEAN"
+    ]
+   ]
+  },
+  "ts_data_quality_summary": {
+   "columns": [
+    [
+     "n_total",
+     "BIGINT"
+    ],
+    [
+     "n_good",
+     "HUGEINT"
+    ],
+    [
+     "n_fair",
+     "HUGEINT"
+    ],
+    [
+     "n_poor",
+     "HUGEINT"
+    ],
+    [
+     "avg_score",
+     "DOUBLE"
+    ],
+    [
+     "n_unassessed",
+     "HUGEINT"
+    ]
+   ]
+  },
+  "ts_detect_changepoints_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "is_changepoint",
+     "BOOLEAN"
+    ],
+    [
+     "changepoint_probability",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_detect_changepoints_events_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "kind",
+     "VARCHAR"
+    ],
+    [
+     "severity",
+     "VARCHAR"
+    ],
+    [
+     "value",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_detect_peaks_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "peaks",
+     "STRUCT(\"index\" BIGINT, \"time\" DOUBLE, \"value\" DOUBLE, prominence DOUBLE)[]"
+    ],
+    [
+     "n_peaks",
+     "BIGINT"
+    ],
+    [
+     "inter_peak_distances",
+     "DOUBLE[]"
+    ],
+    [
+     "mean_period",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_detect_peaks_long_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "kind",
+     "VARCHAR"
+    ],
+    [
+     "value",
+     "DOUBLE"
+    ],
+    [
+     "prominence",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_detect_periods_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "periods",
+     "STRUCT(period DOUBLE, confidence DOUBLE, strength DOUBLE, amplitude DOUBLE, phase DOUBLE, iteration BIGINT, matches_expected BOOLEAN, matched_expected_period DOUBLE, match_deviation DOUBLE)[]"
+    ],
+    [
+     "n_periods",
+     "BIGINT"
+    ],
+    [
+     "primary_period",
+     "DOUBLE"
+    ],
+    [
+     "method",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_detect_periods_long_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "rank",
+     "BIGINT"
+    ],
+    [
+     "period",
+     "DOUBLE"
+    ],
+    [
+     "confidence",
+     "DOUBLE"
+    ],
+    [
+     "strength",
+     "DOUBLE"
+    ],
+    [
+     "amplitude",
+     "DOUBLE"
+    ],
+    [
+     "phase",
+     "DOUBLE"
+    ],
+    [
+     "iteration",
+     "BIGINT"
+    ],
+    [
+     "matches_expected",
+     "BOOLEAN"
+    ],
+    [
+     "matched_expected_period",
+     "DOUBLE"
+    ],
+    [
+     "match_deviation",
+     "DOUBLE"
+    ],
+    [
+     "is_primary",
+     "BOOLEAN"
+    ],
+    [
+     "method",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_detrend_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "trend",
+     "DOUBLE[]"
+    ],
+    [
+     "detrended",
+     "DOUBLE[]"
+    ],
+    [
+     "method",
+     "VARCHAR"
+    ],
+    [
+     "coefficients",
+     "DOUBLE[]"
+    ],
+    [
+     "rss",
+     "DOUBLE"
+    ],
+    [
+     "n_params",
+     "BIGINT"
+    ]
+   ]
+  },
+  "ts_detrend_long_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "component",
+     "VARCHAR"
+    ],
+    [
+     "value",
+     "DOUBLE"
+    ],
+    [
+     "method",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_diff_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "diff_value",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_drop_constant_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_drop_edge_zeros_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_drop_gappy_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_drop_leading_zeros_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_drop_short_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_drop_trailing_zeros_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_drop_zeros_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_durbin_watson_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "durbin_watson",
+     "STRUCT(statistic DOUBLE, interpretation VARCHAR, p_value DOUBLE, \"method\" VARCHAR)"
+    ]
+   ]
+  },
+  "ts_ensemble_inspect_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "member_name",
+     "VARCHAR"
+    ],
+    [
+     "weight",
+     "DOUBLE"
+    ],
+    [
+     "score",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_features_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "abs_energy",
+     "DOUBLE"
+    ],
+    [
+     "absolute_sum_of_changes",
+     "DOUBLE"
+    ],
+    [
+     "agg_linear_trend_intercept",
+     "DOUBLE"
+    ],
+    [
+     "agg_linear_trend_rvalue",
+     "DOUBLE"
+    ],
+    [
+     "agg_linear_trend_slope",
+     "DOUBLE"
+    ],
+    [
+     "agg_linear_trend_stderr",
+     "DOUBLE"
+    ],
+    [
+     "approximate_entropy",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag1",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag10",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag2",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag3",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag4",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag5",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag6",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag7",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag8",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag9",
+     "DOUBLE"
+    ],
+    [
+     "benford_correlation",
+     "DOUBLE"
+    ],
+    [
+     "binned_entropy",
+     "DOUBLE"
+    ],
+    [
+     "c3_lag1",
+     "DOUBLE"
+    ],
+    [
+     "c3_lag2",
+     "DOUBLE"
+    ],
+    [
+     "c3_lag3",
+     "DOUBLE"
+    ],
+    [
+     "cid_ce",
+     "DOUBLE"
+    ],
+    [
+     "count_above_mean",
+     "DOUBLE"
+    ],
+    [
+     "count_below_mean",
+     "DOUBLE"
+    ],
+    [
+     "count_unique",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_0_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_0_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_0_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_1_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_1_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_1_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_2_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_2_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_2_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_3_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_3_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_3_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_4_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_4_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_4_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_5_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_5_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_5_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_6_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_6_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_6_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_7_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_7_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_7_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_8_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_8_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_8_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_9_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_9_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_9_real",
+     "DOUBLE"
+    ],
+    [
+     "first_location_of_maximum",
+     "DOUBLE"
+    ],
+    [
+     "first_location_of_minimum",
+     "DOUBLE"
+    ],
+    [
+     "first_value",
+     "DOUBLE"
+    ],
+    [
+     "has_duplicate",
+     "DOUBLE"
+    ],
+    [
+     "has_duplicate_max",
+     "DOUBLE"
+    ],
+    [
+     "has_duplicate_min",
+     "DOUBLE"
+    ],
+    [
+     "kurtosis",
+     "DOUBLE"
+    ],
+    [
+     "large_standard_deviation",
+     "DOUBLE"
+    ],
+    [
+     "last_location_of_maximum",
+     "DOUBLE"
+    ],
+    [
+     "last_location_of_minimum",
+     "DOUBLE"
+    ],
+    [
+     "last_value",
+     "DOUBLE"
+    ],
+    [
+     "lempel_ziv_complexity",
+     "DOUBLE"
+    ],
+    [
+     "length",
+     "DOUBLE"
+    ],
+    [
+     "linear_trend_intercept",
+     "DOUBLE"
+    ],
+    [
+     "linear_trend_r_squared",
+     "DOUBLE"
+    ],
+    [
+     "linear_trend_slope",
+     "DOUBLE"
+    ],
+    [
+     "longest_strike_above_mean",
+     "DOUBLE"
+    ],
+    [
+     "longest_strike_below_mean",
+     "DOUBLE"
+    ],
+    [
+     "maximum",
+     "DOUBLE"
+    ],
+    [
+     "mean",
+     "DOUBLE"
+    ],
+    [
+     "mean_abs_change",
+     "DOUBLE"
+    ],
+    [
+     "mean_change",
+     "DOUBLE"
+    ],
+    [
+     "mean_second_derivative_central",
+     "DOUBLE"
+    ],
+    [
+     "median",
+     "DOUBLE"
+    ],
+    [
+     "minimum",
+     "DOUBLE"
+    ],
+    [
+     "number_peaks",
+     "DOUBLE"
+    ],
+    [
+     "number_peaks_threshold_1",
+     "DOUBLE"
+    ],
+    [
+     "number_peaks_threshold_2",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag1",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag2",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag3",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag4",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag5",
+     "DOUBLE"
+    ],
+    [
+     "percentage_above_mean",
+     "DOUBLE"
+    ],
+    [
+     "percentage_of_reoccurring_datapoints_to_all_datapoints",
+     "DOUBLE"
+    ],
+    [
+     "percentage_of_reoccurring_values_to_all_values",
+     "DOUBLE"
+    ],
+    [
+     "permutation_entropy",
+     "DOUBLE"
+    ],
+    [
+     "quantile_0.1",
+     "DOUBLE"
+    ],
+    [
+     "quantile_0.25",
+     "DOUBLE"
+    ],
+    [
+     "quantile_0.75",
+     "DOUBLE"
+    ],
+    [
+     "quantile_0.9",
+     "DOUBLE"
+    ],
+    [
+     "range",
+     "DOUBLE"
+    ],
+    [
+     "ratio_beyond_r_sigma_1",
+     "DOUBLE"
+    ],
+    [
+     "ratio_beyond_r_sigma_2",
+     "DOUBLE"
+    ],
+    [
+     "ratio_beyond_r_sigma_3",
+     "DOUBLE"
+    ],
+    [
+     "ratio_value_number_to_length",
+     "DOUBLE"
+    ],
+    [
+     "root_mean_square",
+     "DOUBLE"
+    ],
+    [
+     "sample_entropy",
+     "DOUBLE"
+    ],
+    [
+     "skewness",
+     "DOUBLE"
+    ],
+    [
+     "spectral_centroid",
+     "DOUBLE"
+    ],
+    [
+     "spectral_variance",
+     "DOUBLE"
+    ],
+    [
+     "standard_deviation",
+     "DOUBLE"
+    ],
+    [
+     "sum",
+     "DOUBLE"
+    ],
+    [
+     "sum_of_reoccurring_datapoints",
+     "DOUBLE"
+    ],
+    [
+     "sum_of_reoccurring_values",
+     "DOUBLE"
+    ],
+    [
+     "time_reversal_asymmetry_stat_1",
+     "DOUBLE"
+    ],
+    [
+     "time_reversal_asymmetry_stat_2",
+     "DOUBLE"
+    ],
+    [
+     "time_reversal_asymmetry_stat_3",
+     "DOUBLE"
+    ],
+    [
+     "variance",
+     "DOUBLE"
+    ],
+    [
+     "variation_coefficient",
+     "DOUBLE"
+    ],
+    [
+     "zero_crossing_rate",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_fill_forward_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_fill_gaps_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_fill_nulls_backward_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ],
+    [
+     "filled_value",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_fill_nulls_const_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ],
+    [
+     "filled_value",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_fill_nulls_forward_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ],
+    [
+     "filled_value",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_fill_nulls_mean_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ],
+    [
+     "filled_value",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_fill_unknown_by": {
+   "columns": [
+    [
+     "group_col",
+     "VARCHAR"
+    ],
+    [
+     "date_col",
+     "TIMESTAMP"
+    ],
+    [
+     "value_col",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_forecast_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "forecast_step",
+     "INTEGER"
+    ],
+    [
+     "ds",
+     "DATE"
+    ],
+    [
+     "yhat",
+     "DOUBLE"
+    ],
+    [
+     "yhat_lower",
+     "DOUBLE"
+    ],
+    [
+     "yhat_upper",
+     "DOUBLE"
+    ],
+    [
+     "model_name",
+     "VARCHAR"
+    ],
+    [
+     "level",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_forecast_ensemble_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "forecast_step",
+     "INTEGER"
+    ],
+    [
+     "ds",
+     "DATE"
+    ],
+    [
+     "yhat",
+     "DOUBLE"
+    ],
+    [
+     "yhat_lower",
+     "DOUBLE"
+    ],
+    [
+     "yhat_upper",
+     "DOUBLE"
+    ],
+    [
+     "model_name",
+     "VARCHAR"
+    ],
+    [
+     "level",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_forecast_exog_by": {
+   "columns": [
+    [
+     "id",
+     "VARCHAR"
+    ],
+    [
+     "forecast_step",
+     "INTEGER"
+    ],
+    [
+     "date",
+     "TIMESTAMP"
+    ],
+    [
+     "yhat",
+     "DOUBLE"
+    ],
+    [
+     "yhat_lower",
+     "DOUBLE"
+    ],
+    [
+     "yhat_upper",
+     "DOUBLE"
+    ],
+    [
+     "model_name",
+     "VARCHAR"
+    ],
+    [
+     "ds",
+     "TIMESTAMP"
+    ],
+    [
+     "level",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_forecast_explain_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "decomposition",
+     "STRUCT(horizon INTEGER, \"level\" DOUBLE[], trend DOUBLE[], seasonal DOUBLE[], residual DOUBLE[], named_components_json VARCHAR, raw_json VARCHAR)"
+    ]
+   ]
+  },
+  "ts_forecast_explain_long_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "forecast_step",
+     "INTEGER"
+    ],
+    [
+     "ds",
+     "DATE"
+    ],
+    [
+     "component",
+     "VARCHAR"
+    ],
+    [
+     "value",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_forecast_fitted_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "y",
+     "DOUBLE"
+    ],
+    [
+     "fitted",
+     "DOUBLE"
+    ],
+    [
+     "residual",
+     "DOUBLE"
+    ],
+    [
+     "model_name",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_forecast_inspect_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "inspection",
+     "STRUCT(model_family VARCHAR, spec VARCHAR, variant VARCHAR, backend VARCHAR, selected_config VARCHAR, alpha DOUBLE, beta DOUBLE, gamma DOUBLE, phi DOUBLE, theta DOUBLE, aic DOUBLE, bic DOUBLE, r_squared DOUBLE, intercept DOUBLE, intercept_std_error DOUBLE, box_cox_lambda DOUBLE, penalty DOUBLE, seasonal_period BIGINT, seasonal_periods BIGINT[], iterations BIGINT, max_rounds BIGINT, multiplicative BOOLEAN, order_p BIGINT, order_d BIGINT, order_q BIGINT, seasonal_order_P BIGINT, seasonal_order_D BIGINT, seasonal_order_Q BIGINT, seasonal_order_s BIGINT, coefficients DOUBLE[], coef_std_errors DOUBLE[], feature_names VARCHAR[], leaf_weights DOUBLE[], leaf_names VARCHAR[], fitted_values DOUBLE[], residuals DOUBLE[], trend_component DOUBLE[], seasonal_component DOUBLE[], horizon_dists_json VARCHAR, raw_json VARCHAR)"
+    ]
+   ]
+  },
+  "ts_forecast_panel_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "forecast_step",
+     "INTEGER"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "yhat",
+     "DOUBLE"
+    ],
+    [
+     "model_name",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_interval_width_by": {
+   "columns": [
+    [
+     "group_col",
+     "VARCHAR"
+    ],
+    [
+     "mean_width",
+     "DOUBLE"
+    ],
+    [
+     "n_intervals",
+     "BIGINT"
+    ]
+   ]
+  },
+  "ts_jarque_bera_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "jarque_bera",
+     "STRUCT(statistic DOUBLE, p_value DOUBLE, skewness DOUBLE, excess_kurtosis DOUBLE, \"method\" VARCHAR)"
+    ]
+   ]
+  },
+  "ts_kpss_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "kpss",
+     "STRUCT(statistic DOUBLE, p_value DOUBLE, lags BIGINT, is_stationary BOOLEAN, cv_1pct DOUBLE, cv_5pct DOUBLE, cv_10pct DOUBLE, \"method\" VARCHAR)"
+    ]
+   ]
+  },
+  "ts_ljung_box_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "ljung_box",
+     "STRUCT(statistic DOUBLE, p_value DOUBLE, lags BIGINT, df BIGINT, \"method\" VARCHAR)"
+    ]
+   ]
+  },
+  "ts_mark_unknown_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "units",
+     "DOUBLE"
+    ],
+    [
+     "promo",
+     "DOUBLE"
+    ],
+    [
+     "spotty",
+     "DOUBLE"
+    ],
+    [
+     "is_unknown",
+     "BOOLEAN"
+    ],
+    [
+     "last_known_date",
+     "TIMESTAMP"
+    ]
+   ]
+  },
+  "ts_mstl_decomposition_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "trend",
+     "DOUBLE[]"
+    ],
+    [
+     "seasonal",
+     "DOUBLE[][]"
+    ],
+    [
+     "remainder",
+     "DOUBLE[]"
+    ],
+    [
+     "periods",
+     "INTEGER[]"
+    ]
+   ]
+  },
+  "ts_mstl_decomposition_long_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "component",
+     "VARCHAR"
+    ],
+    [
+     "value",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_residual_diagnostics_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "residual_diagnostics",
+     "STRUCT(lb_statistic DOUBLE, lb_p_value DOUBLE, lb_lags BIGINT, dw_statistic DOUBLE, dw_interpretation VARCHAR, jb_statistic DOUBLE, jb_p_value DOUBLE, jb_skewness DOUBLE, jb_excess_kurtosis DOUBLE, adequate BOOLEAN, dw_p_value DOUBLE)"
+    ]
+   ]
+  },
+  "ts_stationarity_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "stationarity",
+     "STRUCT(adf_statistic DOUBLE, adf_p_value DOUBLE, kpss_statistic DOUBLE, kpss_p_value DOUBLE, adf_is_stationary BOOLEAN, kpss_is_stationary BOOLEAN, verdict VARCHAR)"
+    ]
+   ]
+  },
+  "ts_stats": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "length",
+     "UBIGINT"
+    ],
+    [
+     "n_nulls",
+     "UBIGINT"
+    ],
+    [
+     "n_nan",
+     "UBIGINT"
+    ],
+    [
+     "n_zeros",
+     "UBIGINT"
+    ],
+    [
+     "n_positive",
+     "UBIGINT"
+    ],
+    [
+     "n_negative",
+     "UBIGINT"
+    ],
+    [
+     "n_unique_values",
+     "UBIGINT"
+    ],
+    [
+     "is_constant",
+     "BOOLEAN"
+    ],
+    [
+     "n_zeros_start",
+     "UBIGINT"
+    ],
+    [
+     "n_zeros_end",
+     "UBIGINT"
+    ],
+    [
+     "plateau_size",
+     "UBIGINT"
+    ],
+    [
+     "plateau_size_nonzero",
+     "UBIGINT"
+    ],
+    [
+     "mean",
+     "DOUBLE"
+    ],
+    [
+     "median",
+     "DOUBLE"
+    ],
+    [
+     "std_dev",
+     "DOUBLE"
+    ],
+    [
+     "variance",
+     "DOUBLE"
+    ],
+    [
+     "min",
+     "DOUBLE"
+    ],
+    [
+     "max",
+     "DOUBLE"
+    ],
+    [
+     "range",
+     "DOUBLE"
+    ],
+    [
+     "sum",
+     "DOUBLE"
+    ],
+    [
+     "skewness",
+     "DOUBLE"
+    ],
+    [
+     "kurtosis",
+     "DOUBLE"
+    ],
+    [
+     "tail_index",
+     "DOUBLE"
+    ],
+    [
+     "bimodality_coef",
+     "DOUBLE"
+    ],
+    [
+     "trimmed_mean",
+     "DOUBLE"
+    ],
+    [
+     "coef_variation",
+     "DOUBLE"
+    ],
+    [
+     "q1",
+     "DOUBLE"
+    ],
+    [
+     "q3",
+     "DOUBLE"
+    ],
+    [
+     "iqr",
+     "DOUBLE"
+    ],
+    [
+     "autocorr_lag1",
+     "DOUBLE"
+    ],
+    [
+     "trend_strength",
+     "DOUBLE"
+    ],
+    [
+     "seasonality_strength",
+     "DOUBLE"
+    ],
+    [
+     "entropy",
+     "DOUBLE"
+    ],
+    [
+     "stability",
+     "DOUBLE"
+    ],
+    [
+     "expected_length",
+     "UBIGINT"
+    ],
+    [
+     "n_gaps",
+     "UBIGINT"
+    ],
+    [
+     "n_gap_runs",
+     "UBIGINT"
+    ]
+   ]
+  },
+  "ts_stats_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "length",
+     "UBIGINT"
+    ],
+    [
+     "n_nulls",
+     "UBIGINT"
+    ],
+    [
+     "n_nan",
+     "UBIGINT"
+    ],
+    [
+     "n_zeros",
+     "UBIGINT"
+    ],
+    [
+     "n_positive",
+     "UBIGINT"
+    ],
+    [
+     "n_negative",
+     "UBIGINT"
+    ],
+    [
+     "n_unique_values",
+     "UBIGINT"
+    ],
+    [
+     "is_constant",
+     "BOOLEAN"
+    ],
+    [
+     "n_zeros_start",
+     "UBIGINT"
+    ],
+    [
+     "n_zeros_end",
+     "UBIGINT"
+    ],
+    [
+     "plateau_size",
+     "UBIGINT"
+    ],
+    [
+     "plateau_size_nonzero",
+     "UBIGINT"
+    ],
+    [
+     "mean",
+     "DOUBLE"
+    ],
+    [
+     "median",
+     "DOUBLE"
+    ],
+    [
+     "std_dev",
+     "DOUBLE"
+    ],
+    [
+     "variance",
+     "DOUBLE"
+    ],
+    [
+     "min",
+     "DOUBLE"
+    ],
+    [
+     "max",
+     "DOUBLE"
+    ],
+    [
+     "range",
+     "DOUBLE"
+    ],
+    [
+     "sum",
+     "DOUBLE"
+    ],
+    [
+     "skewness",
+     "DOUBLE"
+    ],
+    [
+     "kurtosis",
+     "DOUBLE"
+    ],
+    [
+     "tail_index",
+     "DOUBLE"
+    ],
+    [
+     "bimodality_coef",
+     "DOUBLE"
+    ],
+    [
+     "trimmed_mean",
+     "DOUBLE"
+    ],
+    [
+     "coef_variation",
+     "DOUBLE"
+    ],
+    [
+     "q1",
+     "DOUBLE"
+    ],
+    [
+     "q3",
+     "DOUBLE"
+    ],
+    [
+     "iqr",
+     "DOUBLE"
+    ],
+    [
+     "autocorr_lag1",
+     "DOUBLE"
+    ],
+    [
+     "trend_strength",
+     "DOUBLE"
+    ],
+    [
+     "seasonality_strength",
+     "DOUBLE"
+    ],
+    [
+     "entropy",
+     "DOUBLE"
+    ],
+    [
+     "stability",
+     "DOUBLE"
+    ],
+    [
+     "expected_length",
+     "UBIGINT"
+    ],
+    [
+     "n_gaps",
+     "UBIGINT"
+    ],
+    [
+     "n_gap_runs",
+     "UBIGINT"
+    ]
+   ]
+  },
+  "ts_validate_timestamps_by": {
+   "columns": [
+    [
+     "group_col",
+     "VARCHAR"
+    ],
+    [
+     "is_valid",
+     "BOOLEAN"
+    ],
+    [
+     "n_expected",
+     "BIGINT"
+    ],
+    [
+     "n_found",
+     "BIGINT"
+    ],
+    [
+     "n_missing",
+     "BIGINT"
+    ],
+    [
+     "missing_timestamps",
+     "TIMESTAMP[]"
+    ]
+   ]
+  },
+  "ts_validate_timestamps_summary_by": {
+   "columns": [
+    [
+     "all_valid",
+     "BOOLEAN"
+    ],
+    [
+     "n_groups",
+     "BIGINT"
+    ],
+    [
+     "n_valid_groups",
+     "BIGINT"
+    ],
+    [
+     "n_invalid_groups",
+     "BIGINT"
+    ],
+    [
+     "invalid_groups",
+     "VARCHAR[]"
+    ]
+   ]
+  },
+  "ts_forecast": {
+   "columns": [
+    [
+     "point_forecasts",
+     "DOUBLE[]"
+    ],
+    [
+     "lower_bounds",
+     "DOUBLE[]"
+    ],
+    [
+     "upper_bounds",
+     "DOUBLE[]"
+    ],
+    [
+     "model_name",
+     "VARCHAR"
+    ],
+    [
+     "(fcst).aic",
+     "DOUBLE"
+    ],
+    [
+     "(fcst).bic",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_forecast_exog": {
+   "columns": [
+    [
+     "point_forecasts",
+     "DOUBLE[]"
+    ],
+    [
+     "lower_bounds",
+     "DOUBLE[]"
+    ],
+    [
+     "upper_bounds",
+     "DOUBLE[]"
+    ],
+    [
+     "model_name",
+     "VARCHAR"
+    ],
+    [
+     "(fcst).aic",
+     "DOUBLE"
+    ],
+    [
+     "(fcst).bic",
+     "DOUBLE"
+    ],
+    [
+     "(fcst).mse",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_forecast_var_by": {
+   "columns": [
+    [
+     "variable",
+     "VARCHAR"
+    ],
+    [
+     "forecast_step",
+     "BIGINT"
+    ],
+    [
+     "day",
+     "DATE"
+    ],
+    [
+     "forecast_value",
+     "DOUBLE"
+    ],
+    [
+     "id",
+     "VARCHAR"
+    ],
+    [
+     "yhat",
+     "DOUBLE"
+    ],
+    [
+     "yhat_lower",
+     "DOUBLE"
+    ],
+    [
+     "yhat_upper",
+     "DOUBLE"
+    ],
+    [
+     "model_name",
+     "VARCHAR"
+    ],
+    [
+     "level",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_detect_changepoints": {
+   "columns": [
+    [
+     "date_col",
+     "DATE"
+    ],
+    [
+     "value_col",
+     "DOUBLE"
+    ],
+    [
+     "is_changepoint",
+     "BOOLEAN"
+    ],
+    [
+     "changepoint_probability",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_detect_periods": {
+   "columns": [
+    [
+     "periods",
+     "STRUCT(period DOUBLE, confidence DOUBLE, strength DOUBLE, amplitude DOUBLE, phase DOUBLE, iteration BIGINT, matches_expected BOOLEAN, matched_expected_period DOUBLE, match_deviation DOUBLE)[]"
+    ],
+    [
+     "n_periods",
+     "BIGINT"
+    ],
+    [
+     "primary_period",
+     "DOUBLE"
+    ],
+    [
+     "method",
+     "VARCHAR"
+    ]
+   ]
+  },
+  "ts_detect_peaks": {
+   "columns": [
+    [
+     "peaks",
+     "STRUCT(\"index\" BIGINT, \"time\" DOUBLE, \"value\" DOUBLE, prominence DOUBLE)[]"
+    ],
+    [
+     "n_peaks",
+     "BIGINT"
+    ],
+    [
+     "inter_peak_distances",
+     "DOUBLE[]"
+    ],
+    [
+     "mean_period",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_classify_seasonality": {
+   "columns": [
+    [
+     "timing_classification",
+     "VARCHAR"
+    ],
+    [
+     "modulation_type",
+     "VARCHAR"
+    ],
+    [
+     "has_stable_timing",
+     "BOOLEAN"
+    ],
+    [
+     "timing_variability",
+     "DOUBLE"
+    ],
+    [
+     "seasonal_strength",
+     "DOUBLE"
+    ],
+    [
+     "is_seasonal",
+     "BOOLEAN"
+    ],
+    [
+     "cycle_strengths",
+     "DOUBLE[]"
+    ],
+    [
+     "weak_seasons",
+     "BIGINT[]"
+    ]
+   ]
+  },
+  "ts_analyze_peak_timing": {
+   "columns": [
+    [
+     "n_peaks",
+     "BIGINT"
+    ],
+    [
+     "peak_times",
+     "DOUBLE[]"
+    ],
+    [
+     "variability_score",
+     "DOUBLE"
+    ],
+    [
+     "is_stable",
+     "BOOLEAN"
+    ]
+   ]
+  },
+  "ts_features_table": {
+   "columns": [
+    [
+     "abs_energy",
+     "DOUBLE"
+    ],
+    [
+     "absolute_sum_of_changes",
+     "DOUBLE"
+    ],
+    [
+     "agg_linear_trend_intercept",
+     "DOUBLE"
+    ],
+    [
+     "agg_linear_trend_rvalue",
+     "DOUBLE"
+    ],
+    [
+     "agg_linear_trend_slope",
+     "DOUBLE"
+    ],
+    [
+     "agg_linear_trend_stderr",
+     "DOUBLE"
+    ],
+    [
+     "approximate_entropy",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag1",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag2",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag3",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag4",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag5",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag6",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag7",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag8",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag9",
+     "DOUBLE"
+    ],
+    [
+     "autocorrelation_lag10",
+     "DOUBLE"
+    ],
+    [
+     "benford_correlation",
+     "DOUBLE"
+    ],
+    [
+     "binned_entropy",
+     "DOUBLE"
+    ],
+    [
+     "c3_lag1",
+     "DOUBLE"
+    ],
+    [
+     "c3_lag2",
+     "DOUBLE"
+    ],
+    [
+     "c3_lag3",
+     "DOUBLE"
+    ],
+    [
+     "cid_ce",
+     "DOUBLE"
+    ],
+    [
+     "count_above_mean",
+     "DOUBLE"
+    ],
+    [
+     "count_below_mean",
+     "DOUBLE"
+    ],
+    [
+     "count_unique",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_0_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_0_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_0_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_1_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_1_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_1_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_2_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_2_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_2_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_3_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_3_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_3_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_4_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_4_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_4_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_5_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_5_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_5_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_6_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_6_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_6_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_7_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_7_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_7_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_8_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_8_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_8_real",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_9_abs",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_9_imag",
+     "DOUBLE"
+    ],
+    [
+     "fft_coefficient_9_real",
+     "DOUBLE"
+    ],
+    [
+     "first_location_of_maximum",
+     "DOUBLE"
+    ],
+    [
+     "first_location_of_minimum",
+     "DOUBLE"
+    ],
+    [
+     "first_value",
+     "DOUBLE"
+    ],
+    [
+     "has_duplicate",
+     "DOUBLE"
+    ],
+    [
+     "has_duplicate_max",
+     "DOUBLE"
+    ],
+    [
+     "has_duplicate_min",
+     "DOUBLE"
+    ],
+    [
+     "kurtosis",
+     "DOUBLE"
+    ],
+    [
+     "large_standard_deviation",
+     "DOUBLE"
+    ],
+    [
+     "last_location_of_maximum",
+     "DOUBLE"
+    ],
+    [
+     "last_location_of_minimum",
+     "DOUBLE"
+    ],
+    [
+     "last_value",
+     "DOUBLE"
+    ],
+    [
+     "lempel_ziv_complexity",
+     "DOUBLE"
+    ],
+    [
+     "length",
+     "DOUBLE"
+    ],
+    [
+     "linear_trend_intercept",
+     "DOUBLE"
+    ],
+    [
+     "linear_trend_r_squared",
+     "DOUBLE"
+    ],
+    [
+     "linear_trend_slope",
+     "DOUBLE"
+    ],
+    [
+     "longest_strike_above_mean",
+     "DOUBLE"
+    ],
+    [
+     "longest_strike_below_mean",
+     "DOUBLE"
+    ],
+    [
+     "maximum",
+     "DOUBLE"
+    ],
+    [
+     "mean",
+     "DOUBLE"
+    ],
+    [
+     "mean_abs_change",
+     "DOUBLE"
+    ],
+    [
+     "mean_change",
+     "DOUBLE"
+    ],
+    [
+     "mean_second_derivative_central",
+     "DOUBLE"
+    ],
+    [
+     "median",
+     "DOUBLE"
+    ],
+    [
+     "minimum",
+     "DOUBLE"
+    ],
+    [
+     "number_peaks",
+     "DOUBLE"
+    ],
+    [
+     "number_peaks_threshold_1",
+     "DOUBLE"
+    ],
+    [
+     "number_peaks_threshold_2",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag1",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag2",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag3",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag4",
+     "DOUBLE"
+    ],
+    [
+     "partial_autocorrelation_lag5",
+     "DOUBLE"
+    ],
+    [
+     "percentage_above_mean",
+     "DOUBLE"
+    ],
+    [
+     "percentage_of_reoccurring_datapoints_to_all_datapoints",
+     "DOUBLE"
+    ],
+    [
+     "percentage_of_reoccurring_values_to_all_values",
+     "DOUBLE"
+    ],
+    [
+     "permutation_entropy",
+     "DOUBLE"
+    ],
+    [
+     "quantile_0.1",
+     "DOUBLE"
+    ],
+    [
+     "quantile_0.25",
+     "DOUBLE"
+    ],
+    [
+     "quantile_0.75",
+     "DOUBLE"
+    ],
+    [
+     "quantile_0.9",
+     "DOUBLE"
+    ],
+    [
+     "range",
+     "DOUBLE"
+    ],
+    [
+     "ratio_beyond_r_sigma_1",
+     "DOUBLE"
+    ],
+    [
+     "ratio_beyond_r_sigma_2",
+     "DOUBLE"
+    ],
+    [
+     "ratio_beyond_r_sigma_3",
+     "DOUBLE"
+    ],
+    [
+     "ratio_value_number_to_length",
+     "DOUBLE"
+    ],
+    [
+     "root_mean_square",
+     "DOUBLE"
+    ],
+    [
+     "sample_entropy",
+     "DOUBLE"
+    ],
+    [
+     "skewness",
+     "DOUBLE"
+    ],
+    [
+     "spectral_centroid",
+     "DOUBLE"
+    ],
+    [
+     "spectral_variance",
+     "DOUBLE"
+    ],
+    [
+     "standard_deviation",
+     "DOUBLE"
+    ],
+    [
+     "sum",
+     "DOUBLE"
+    ],
+    [
+     "sum_of_reoccurring_datapoints",
+     "DOUBLE"
+    ],
+    [
+     "sum_of_reoccurring_values",
+     "DOUBLE"
+    ],
+    [
+     "time_reversal_asymmetry_stat_1",
+     "DOUBLE"
+    ],
+    [
+     "time_reversal_asymmetry_stat_2",
+     "DOUBLE"
+    ],
+    [
+     "time_reversal_asymmetry_stat_3",
+     "DOUBLE"
+    ],
+    [
+     "variance",
+     "DOUBLE"
+    ],
+    [
+     "variation_coefficient",
+     "DOUBLE"
+    ],
+    [
+     "zero_crossing_rate",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_metrics_by": {
+   "columns": [
+    [
+     "store",
+     "VARCHAR"
+    ],
+    [
+     "metric",
+     "VARCHAR"
+    ],
+    [
+     "value",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_mae_by": {
+   "columns": [
+    [
+     "mae",
+     "DOUBLE"
+    ]
+   ]
+  },
+  "ts_stats_summary": {
+   "columns": [
+    [
+     "n_series",
+     "BIGINT"
+    ],
+    [
+     "avg_length",
+     "DOUBLE"
+    ],
+    [
+     "min_length",
+     "UBIGINT"
+    ],
+    [
+     "max_length",
+     "UBIGINT"
+    ],
+    [
+     "total_nulls",
+     "HUGEINT"
+    ],
+    [
+     "total_nans",
+     "HUGEINT"
+    ]
+   ]
+  },
+  "ts_quality_report": {
+   "columns": [
+    [
+     "n_passed",
+     "HUGEINT"
+    ],
+    [
+     "n_nan_issues",
+     "HUGEINT"
+    ],
+    [
+     "n_missing_issues",
+     "HUGEINT"
+    ],
+    [
+     "n_constant",
+     "HUGEINT"
+    ],
+    [
+     "n_total",
+     "BIGINT"
+    ]
+   ]
+  }
+ },
+ "returns": {
+  "ts_classify_seasonality_agg": [
+   "STRUCT(timing_classification VARCHAR, modulation_type VARCHAR, has_stable_timing BOOLEAN, timing_variability DOUBLE, seasonal_strength DOUBLE, is_seasonal BOOLEAN, cycle_strengths DOUBLE[], weak_seasons BIGINT[])"
+  ],
+  "ts_data_quality_agg": [
+   "STRUCT(structural_score DOUBLE, temporal_score DOUBLE, magnitude_score DOUBLE, behavioral_score DOUBLE, overall_score DOUBLE, n_gaps UBIGINT, n_gap_runs UBIGINT, n_missing UBIGINT, is_constant BOOLEAN, is_short BOOLEAN)"
+  ],
+  "ts_detect_changepoints_agg": [
+   "STRUCT(\"timestamp\" TIMESTAMP, \"value\" DOUBLE, is_changepoint BOOLEAN, changepoint_probability DOUBLE)[]"
+  ],
+  "ts_detect_periods_agg": [
+   "STRUCT(periods STRUCT(period DOUBLE, confidence DOUBLE, strength DOUBLE, amplitude DOUBLE, phase DOUBLE, iteration BIGINT, matches_expected BOOLEAN, matched_expected_period DOUBLE, match_deviation DOUBLE)[], n_periods BIGINT, primary_period DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_features": [
+   "STRUCT(abs_energy DOUBLE, absolute_sum_of_changes DOUBLE, agg_linear_trend_intercept DOUBLE, agg_linear_trend_rvalue DOUBLE, agg_linear_trend_slope DOUBLE, agg_linear_trend_stderr DOUBLE, approximate_entropy DOUBLE, autocorrelation_lag1 DOUBLE, autocorrelation_lag10 DOUBLE, autocorrelation_lag2 DOUBLE, autocorrelation_lag3 DOUBLE, autocorrelation_lag4 DOUBLE, autocorrelation_lag5 DOUBLE, autocorrelation_lag6 DOUBLE, autocorrelation_lag7 DOUBLE, autocorrelation_lag8 DOUBLE, autocorrelation_lag9 DOUBLE, benford_correlation DOUBLE, binned_entropy DOUBLE, c3_lag1 DOUBLE, c3_lag2 DOUBLE, c3_lag3 DOUBLE, cid_ce DOUBLE, count_above_mean DOUBLE, count_below_mean DOUBLE, count_unique DOUBLE, fft_coefficient_0_abs DOUBLE, fft_coefficient_0_imag DOUBLE, fft_coefficient_0_real DOUBLE, fft_coefficient_1_abs DOUBLE, fft_coefficient_1_imag DOUBLE, fft_coefficient_1_real DOUBLE, fft_coefficient_2_abs DOUBLE, fft_coefficient_2_imag DOUBLE, fft_coefficient_2_real DOUBLE, fft_coefficient_3_abs DOUBLE, fft_coefficient_3_imag DOUBLE, fft_coefficient_3_real DOUBLE, fft_coefficient_4_abs DOUBLE, fft_coefficient_4_imag DOUBLE, fft_coefficient_4_real DOUBLE, fft_coefficient_5_abs DOUBLE, fft_coefficient_5_imag DOUBLE, fft_coefficient_5_real DOUBLE, fft_coefficient_6_abs DOUBLE, fft_coefficient_6_imag DOUBLE, fft_coefficient_6_real DOUBLE, fft_coefficient_7_abs DOUBLE, fft_coefficient_7_imag DOUBLE, fft_coefficient_7_real DOUBLE, fft_coefficient_8_abs DOUBLE, fft_coefficient_8_imag DOUBLE, fft_coefficient_8_real DOUBLE, fft_coefficient_9_abs DOUBLE, fft_coefficient_9_imag DOUBLE, fft_coefficient_9_real DOUBLE, first_location_of_maximum DOUBLE, first_location_of_minimum DOUBLE, first_value DOUBLE, has_duplicate DOUBLE, has_duplicate_max DOUBLE, has_duplicate_min DOUBLE, kurtosis DOUBLE, large_standard_deviation DOUBLE, last_location_of_maximum DOUBLE, last_location_of_minimum DOUBLE, last_value DOUBLE, lempel_ziv_complexity DOUBLE, length DOUBLE, linear_trend_intercept DOUBLE, linear_trend_r_squared DOUBLE, linear_trend_slope DOUBLE, longest_strike_above_mean DOUBLE, longest_strike_below_mean DOUBLE, maximum DOUBLE, mean DOUBLE, mean_abs_change DOUBLE, mean_change DOUBLE, mean_second_derivative_central DOUBLE, median DOUBLE, minimum DOUBLE, number_peaks DOUBLE, number_peaks_threshold_1 DOUBLE, number_peaks_threshold_2 DOUBLE, partial_autocorrelation_lag1 DOUBLE, partial_autocorrelation_lag2 DOUBLE, partial_autocorrelation_lag3 DOUBLE, partial_autocorrelation_lag4 DOUBLE, partial_autocorrelation_lag5 DOUBLE, percentage_above_mean DOUBLE, percentage_of_reoccurring_datapoints_to_all_datapoints DOUBLE, percentage_of_reoccurring_values_to_all_values DOUBLE, permutation_entropy DOUBLE, \"quantile_0.1\" DOUBLE, \"quantile_0.25\" DOUBLE, \"quantile_0.75\" DOUBLE, \"quantile_0.9\" DOUBLE, \"range\" DOUBLE, ratio_beyond_r_sigma_1 DOUBLE, ratio_beyond_r_sigma_2 DOUBLE, ratio_beyond_r_sigma_3 DOUBLE, ratio_value_number_to_length DOUBLE, root_mean_square DOUBLE, sample_entropy DOUBLE, skewness DOUBLE, spectral_centroid DOUBLE, spectral_variance DOUBLE, standard_deviation DOUBLE, sum DOUBLE, sum_of_reoccurring_datapoints DOUBLE, sum_of_reoccurring_values DOUBLE, time_reversal_asymmetry_stat_1 DOUBLE, time_reversal_asymmetry_stat_2 DOUBLE, time_reversal_asymmetry_stat_3 DOUBLE, variance DOUBLE, variation_coefficient DOUBLE, zero_crossing_rate DOUBLE)"
+  ],
+  "ts_features_agg": [
+   "STRUCT(abs_energy DOUBLE, absolute_sum_of_changes DOUBLE, agg_linear_trend_intercept DOUBLE, agg_linear_trend_rvalue DOUBLE, agg_linear_trend_slope DOUBLE, agg_linear_trend_stderr DOUBLE, approximate_entropy DOUBLE, autocorrelation_lag1 DOUBLE, autocorrelation_lag10 DOUBLE, autocorrelation_lag2 DOUBLE, autocorrelation_lag3 DOUBLE, autocorrelation_lag4 DOUBLE, autocorrelation_lag5 DOUBLE, autocorrelation_lag6 DOUBLE, autocorrelation_lag7 DOUBLE, autocorrelation_lag8 DOUBLE, autocorrelation_lag9 DOUBLE, benford_correlation DOUBLE, binned_entropy DOUBLE, c3_lag1 DOUBLE, c3_lag2 DOUBLE, c3_lag3 DOUBLE, cid_ce DOUBLE, count_above_mean DOUBLE, count_below_mean DOUBLE, count_unique DOUBLE, fft_coefficient_0_abs DOUBLE, fft_coefficient_0_imag DOUBLE, fft_coefficient_0_real DOUBLE, fft_coefficient_1_abs DOUBLE, fft_coefficient_1_imag DOUBLE, fft_coefficient_1_real DOUBLE, fft_coefficient_2_abs DOUBLE, fft_coefficient_2_imag DOUBLE, fft_coefficient_2_real DOUBLE, fft_coefficient_3_abs DOUBLE, fft_coefficient_3_imag DOUBLE, fft_coefficient_3_real DOUBLE, fft_coefficient_4_abs DOUBLE, fft_coefficient_4_imag DOUBLE, fft_coefficient_4_real DOUBLE, fft_coefficient_5_abs DOUBLE, fft_coefficient_5_imag DOUBLE, fft_coefficient_5_real DOUBLE, fft_coefficient_6_abs DOUBLE, fft_coefficient_6_imag DOUBLE, fft_coefficient_6_real DOUBLE, fft_coefficient_7_abs DOUBLE, fft_coefficient_7_imag DOUBLE, fft_coefficient_7_real DOUBLE, fft_coefficient_8_abs DOUBLE, fft_coefficient_8_imag DOUBLE, fft_coefficient_8_real DOUBLE, fft_coefficient_9_abs DOUBLE, fft_coefficient_9_imag DOUBLE, fft_coefficient_9_real DOUBLE, first_location_of_maximum DOUBLE, first_location_of_minimum DOUBLE, first_value DOUBLE, has_duplicate DOUBLE, has_duplicate_max DOUBLE, has_duplicate_min DOUBLE, kurtosis DOUBLE, large_standard_deviation DOUBLE, last_location_of_maximum DOUBLE, last_location_of_minimum DOUBLE, last_value DOUBLE, lempel_ziv_complexity DOUBLE, length DOUBLE, linear_trend_intercept DOUBLE, linear_trend_r_squared DOUBLE, linear_trend_slope DOUBLE, longest_strike_above_mean DOUBLE, longest_strike_below_mean DOUBLE, maximum DOUBLE, mean DOUBLE, mean_abs_change DOUBLE, mean_change DOUBLE, mean_second_derivative_central DOUBLE, median DOUBLE, minimum DOUBLE, number_peaks DOUBLE, number_peaks_threshold_1 DOUBLE, number_peaks_threshold_2 DOUBLE, partial_autocorrelation_lag1 DOUBLE, partial_autocorrelation_lag2 DOUBLE, partial_autocorrelation_lag3 DOUBLE, partial_autocorrelation_lag4 DOUBLE, partial_autocorrelation_lag5 DOUBLE, percentage_above_mean DOUBLE, percentage_of_reoccurring_datapoints_to_all_datapoints DOUBLE, percentage_of_reoccurring_values_to_all_values DOUBLE, permutation_entropy DOUBLE, \"quantile_0.1\" DOUBLE, \"quantile_0.25\" DOUBLE, \"quantile_0.75\" DOUBLE, \"quantile_0.9\" DOUBLE, \"range\" DOUBLE, ratio_beyond_r_sigma_1 DOUBLE, ratio_beyond_r_sigma_2 DOUBLE, ratio_beyond_r_sigma_3 DOUBLE, ratio_value_number_to_length DOUBLE, root_mean_square DOUBLE, sample_entropy DOUBLE, skewness DOUBLE, spectral_centroid DOUBLE, spectral_variance DOUBLE, standard_deviation DOUBLE, sum DOUBLE, sum_of_reoccurring_datapoints DOUBLE, sum_of_reoccurring_values DOUBLE, time_reversal_asymmetry_stat_1 DOUBLE, time_reversal_asymmetry_stat_2 DOUBLE, time_reversal_asymmetry_stat_3 DOUBLE, variance DOUBLE, variation_coefficient DOUBLE, zero_crossing_rate DOUBLE)"
+  ],
+  "ts_forecast_agg": [
+   "STRUCT(forecast_step INTEGER[], forecast_timestamp TIMESTAMP[], point_forecast DOUBLE[], lower_90 DOUBLE[], upper_90 DOUBLE[], model_name VARCHAR, insample_fitted DOUBLE[], residuals DOUBLE[], aic DOUBLE, bic DOUBLE, mse DOUBLE, date_col_name VARCHAR, error_message VARCHAR)"
+  ],
+  "ts_stats_agg": [
+   "STRUCT(length UBIGINT, n_nulls UBIGINT, n_nan UBIGINT, n_zeros UBIGINT, n_positive UBIGINT, n_negative UBIGINT, n_unique_values UBIGINT, is_constant BOOLEAN, n_zeros_start UBIGINT, n_zeros_end UBIGINT, plateau_size UBIGINT, plateau_size_nonzero UBIGINT, mean DOUBLE, median DOUBLE, std_dev DOUBLE, variance DOUBLE, min DOUBLE, max DOUBLE, \"range\" DOUBLE, sum DOUBLE, skewness DOUBLE, kurtosis DOUBLE, tail_index DOUBLE, bimodality_coef DOUBLE, trimmed_mean DOUBLE, coef_variation DOUBLE, q1 DOUBLE, q3 DOUBLE, iqr DOUBLE, autocorr_lag1 DOUBLE, trend_strength DOUBLE, seasonality_strength DOUBLE, entropy DOUBLE, stability DOUBLE, expected_length UBIGINT, n_gaps UBIGINT, n_gap_runs UBIGINT)"
+  ],
+  "ts_adf": [
+   "STRUCT(statistic DOUBLE, p_value DOUBLE, lags BIGINT, is_stationary BOOLEAN, cv_1pct DOUBLE, cv_5pct DOUBLE, cv_10pct DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_aic_period": [
+   "STRUCT(period DOUBLE, aic DOUBLE, bic DOUBLE, rss DOUBLE, r_squared DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_analyze_peak_timing": [
+   "STRUCT(peak_times DOUBLE[], peak_values DOUBLE[], normalized_timing DOUBLE[], n_peaks BIGINT, mean_timing DOUBLE, std_timing DOUBLE, range_timing DOUBLE, variability_score DOUBLE, timing_trend DOUBLE, is_stable BOOLEAN)"
+  ],
+  "ts_analyze_seasonality": [
+   "STRUCT(detected_periods INTEGER[], primary_period INTEGER, seasonal_strength DOUBLE, trend_strength DOUBLE)"
+  ],
+  "ts_autoperiod": [
+   "STRUCT(period DOUBLE, fft_confidence DOUBLE, acf_validation DOUBLE, detected BOOLEAN, \"method\" VARCHAR)"
+  ],
+  "ts_bias": [
+   "DOUBLE"
+  ],
+  "ts_bootstrap_intervals": [
+   "STRUCT(point DOUBLE[], lower DOUBLE[], upper DOUBLE[], coverage DOUBLE)"
+  ],
+  "ts_bootstrap_quantiles": [
+   "STRUCT(point DOUBLE[], quantiles DOUBLE[], \"values\" DOUBLE[])"
+  ],
+  "ts_cfd_autoperiod": [
+   "STRUCT(period DOUBLE, fft_confidence DOUBLE, acf_validation DOUBLE, detected BOOLEAN, \"method\" VARCHAR)"
+  ],
+  "ts_classify_seasonality": [
+   "STRUCT(timing_classification VARCHAR, modulation_type VARCHAR, has_stable_timing BOOLEAN, timing_variability DOUBLE, seasonal_strength DOUBLE, is_seasonal BOOLEAN, cycle_strengths DOUBLE[], weak_seasons BIGINT[])"
+  ],
+  "ts_conformal_apply": [
+   "STRUCT(point DOUBLE[], coverage DOUBLE[], lower DOUBLE[], upper DOUBLE[], \"method\" VARCHAR)"
+  ],
+  "ts_conformal_coverage": [
+   "DOUBLE"
+  ],
+  "ts_conformal_evaluate": [
+   "STRUCT(coverage DOUBLE, violation_rate DOUBLE, mean_width DOUBLE, winkler_score DOUBLE, n_observations BIGINT)"
+  ],
+  "ts_conformal_intervals": [
+   "STRUCT(lower DOUBLE[], upper DOUBLE[])"
+  ],
+  "ts_conformal_learn": [
+   "STRUCT(\"method\" VARCHAR, strategy VARCHAR, alphas DOUBLE[], state_vector DOUBLE[], scores_lower DOUBLE[], scores_upper DOUBLE[], n_residuals BIGINT)"
+  ],
+  "ts_conformal_predict": [
+   "STRUCT(point DOUBLE[], lower DOUBLE[], upper DOUBLE[], coverage DOUBLE, conformity_score DOUBLE, \"method\" VARCHAR, nominal_level DOUBLE, n_calibration BIGINT, calibration_insufficient BOOLEAN)"
+  ],
+  "ts_conformal_predict_asymmetric": [
+   "STRUCT(point DOUBLE[], lower DOUBLE[], upper DOUBLE[], coverage DOUBLE, conformity_score DOUBLE, \"method\" VARCHAR, nominal_level DOUBLE, n_calibration BIGINT, calibration_insufficient BOOLEAN)"
+  ],
+  "ts_conformal_predict_per_step": [
+   "STRUCT(point DOUBLE[], lower DOUBLE[], upper DOUBLE[], half_widths DOUBLE[], coverage DOUBLE)"
+  ],
+  "ts_conformal_quantile": [
+   "DOUBLE"
+  ],
+  "ts_coverage": [
+   "DOUBLE"
+  ],
+  "ts_decompose_seasonal": [
+   "STRUCT(trend DOUBLE[], seasonal DOUBLE[], remainder DOUBLE[], period DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_detect_amplitude_modulation": [
+   "STRUCT(is_seasonal BOOLEAN, seasonal_strength DOUBLE, has_modulation BOOLEAN, modulation_type VARCHAR, modulation_score DOUBLE, amplitude_trend DOUBLE, wavelet_amplitude DOUBLE[], time_points DOUBLE[], scale DOUBLE)"
+  ],
+  "ts_detect_multiple_periods": [
+   "STRUCT(periods STRUCT(period DOUBLE, confidence DOUBLE, strength DOUBLE, amplitude DOUBLE, phase DOUBLE, iteration BIGINT, matches_expected BOOLEAN, matched_expected_period DOUBLE, match_deviation DOUBLE)[], n_periods BIGINT, primary_period DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_detect_peaks": [
+   "STRUCT(peaks STRUCT(\"index\" BIGINT, \"time\" DOUBLE, \"value\" DOUBLE, prominence DOUBLE)[], n_peaks BIGINT, inter_peak_distances DOUBLE[], mean_period DOUBLE)"
+  ],
+  "ts_detect_seasonality": [
+   "INTEGER[]"
+  ],
+  "ts_detect_seasonality_changes": [
+   "STRUCT(change_points STRUCT(\"index\" BIGINT, \"time\" DOUBLE, change_type VARCHAR, strength_before DOUBLE, strength_after DOUBLE)[], n_changes BIGINT, strength_curve DOUBLE[])"
+  ],
+  "ts_detrend": [
+   "STRUCT(trend DOUBLE[], detrended DOUBLE[], \"method\" VARCHAR, coefficients DOUBLE[], rss DOUBLE, n_params BIGINT)"
+  ],
+  "ts_durbin_watson": [
+   "STRUCT(statistic DOUBLE, interpretation VARCHAR, p_value DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_estimate_backtest_memory": [
+   "BIGINT"
+  ],
+  "ts_estimate_period_acf": [
+   "STRUCT(period DOUBLE, frequency DOUBLE, power DOUBLE, confidence DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_estimate_period_fft": [
+   "STRUCT(period DOUBLE, frequency DOUBLE, power DOUBLE, confidence DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_features_config_from_csv": [
+   "STRUCT(feature_names VARCHAR[], overrides STRUCT(feature VARCHAR, params_json VARCHAR)[])"
+  ],
+  "ts_features_config_from_json": [
+   "STRUCT(feature_names VARCHAR[], overrides STRUCT(feature VARCHAR, params_json VARCHAR)[])"
+  ],
+  "ts_instantaneous_period": [
+   "STRUCT(periods DOUBLE[], frequencies DOUBLE[], amplitudes DOUBLE[])"
+  ],
+  "ts_jarque_bera": [
+   "STRUCT(statistic DOUBLE, p_value DOUBLE, skewness DOUBLE, excess_kurtosis DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_kpss": [
+   "STRUCT(statistic DOUBLE, p_value DOUBLE, lags BIGINT, is_stationary BOOLEAN, cv_1pct DOUBLE, cv_5pct DOUBLE, cv_10pct DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_ljung_box": [
+   "STRUCT(statistic DOUBLE, p_value DOUBLE, lags BIGINT, df BIGINT, \"method\" VARCHAR)"
+  ],
+  "ts_lomb_scargle": [
+   "STRUCT(period DOUBLE, frequency DOUBLE, power DOUBLE, false_alarm_prob DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_mae": [
+   "DOUBLE"
+  ],
+  "ts_mape": [
+   "DOUBLE"
+  ],
+  "ts_mase": [
+   "DOUBLE"
+  ],
+  "ts_matrix_profile_period": [
+   "STRUCT(period DOUBLE, confidence DOUBLE, n_motifs BIGINT, subsequence_length BIGINT, \"method\" VARCHAR)"
+  ],
+  "ts_mean_interval_width": [
+   "DOUBLE"
+  ],
+  "ts_mqloss": [
+   "DOUBLE"
+  ],
+  "ts_mse": [
+   "DOUBLE"
+  ],
+  "ts_quantile_loss": [
+   "DOUBLE"
+  ],
+  "ts_r2": [
+   "DOUBLE"
+  ],
+  "ts_residual_diagnostics": [
+   "STRUCT(lb_statistic DOUBLE, lb_p_value DOUBLE, lb_lags BIGINT, dw_statistic DOUBLE, dw_interpretation VARCHAR, jb_statistic DOUBLE, jb_p_value DOUBLE, jb_skewness DOUBLE, jb_excess_kurtosis DOUBLE, adequate BOOLEAN, dw_p_value DOUBLE)"
+  ],
+  "ts_rmae": [
+   "DOUBLE"
+  ],
+  "ts_rmse": [
+   "DOUBLE"
+  ],
+  "ts_sazed_period": [
+   "STRUCT(period DOUBLE, power DOUBLE, snr DOUBLE, \"method\" VARCHAR)"
+  ],
+  "ts_seasonal_strength": [
+   "DOUBLE"
+  ],
+  "ts_seasonal_strength_windowed": [
+   "DOUBLE[]"
+  ],
+  "ts_smape": [
+   "DOUBLE"
+  ],
+  "ts_ssa_period": [
+   "STRUCT(period DOUBLE, variance_explained DOUBLE, n_eigenvalues BIGINT, \"method\" VARCHAR)"
+  ],
+  "ts_stationarity": [
+   "STRUCT(adf_statistic DOUBLE, adf_p_value DOUBLE, kpss_statistic DOUBLE, kpss_p_value DOUBLE, adf_is_stationary BOOLEAN, kpss_is_stationary BOOLEAN, verdict VARCHAR)"
+  ],
+  "ts_stl_period": [
+   "STRUCT(period DOUBLE, seasonal_strength DOUBLE, trend_strength DOUBLE, \"method\" VARCHAR)"
+  ]
+ },
+ "tag_polluted": [
+  "->>",
+  "array_to_json",
+  "from_json",
+  "from_json_strict",
+  "json",
+  "json_array",
+  "json_array_length",
+  "json_contains",
+  "json_copy_strftime_if_date",
+  "json_copy_strftime_if_timestamp",
+  "json_deep_merge",
+  "json_deserialize_sql",
+  "json_each",
+  "json_execute_serialized_sql",
+  "json_exists",
+  "json_extract",
+  "json_extract_path",
+  "json_extract_path_text",
+  "json_extract_string",
+  "json_group_array",
+  "json_group_object",
+  "json_group_structure",
+  "json_insert",
+  "json_keys",
+  "json_merge_patch",
+  "json_merge_patch_diff",
+  "json_normalize",
+  "json_object",
+  "json_pretty",
+  "json_quote",
+  "json_remove",
+  "json_replace",
+  "json_serialize_plan",
+  "json_serialize_sql",
+  "json_set",
+  "json_strip_nulls",
+  "json_structure",
+  "json_transform",
+  "json_transform_strict",
+  "json_tree",
+  "json_type",
+  "json_valid",
+  "json_value",
+  "read_json",
+  "read_json_auto",
+  "read_json_objects",
+  "read_json_objects_auto",
+  "read_ndjson",
+  "read_ndjson_auto",
+  "read_ndjson_objects",
+  "read_single_json_file",
+  "row_to_json",
+  "st_asgeojson",
+  "st_geomfromgeojson",
+  "to_json"
+ ],
+ "no_alias": [
+  "ts_aic_period",
+  "ts_autoperiod",
+  "ts_cfd_autoperiod",
+  "ts_combine_keys",
+  "ts_decompose_seasonal",
+  "ts_detect_amplitude_modulation",
+  "ts_detect_multiple_periods",
+  "ts_detect_seasonality_changes",
+  "ts_detrend",
+  "ts_estimate_backtest_memory",
+  "ts_estimate_period_acf",
+  "ts_estimate_period_fft",
+  "ts_features",
+  "ts_features_config_template",
+  "ts_features_list",
+  "ts_instantaneous_period",
+  "ts_lomb_scargle",
+  "ts_matrix_profile_period",
+  "ts_sazed_period",
+  "ts_seasonal_strength",
+  "ts_seasonal_strength_windowed",
+  "ts_ssa_period",
+  "ts_stl_period"
+ ]
+}
