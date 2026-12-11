@@ -16,7 +16,7 @@ functions keep their old names as aliases. Evidence: .planning/research/API-AUDI
 - #326 closed (additive id/ds contradicts #334).
 
 ## Merge order
-#325 (skills) → #327 → #341 → the PRs below. Each PR below updates the skills in the same PR.
+#327 → #325 (skills; it describes #327) → #341 → the PRs below. Each PR below updates the skills in the same PR.
 
 ## Next PRs (one each)
 1. **#334 caller's names + #331 + #332** — outputs keep the caller's group/date/target names.
