@@ -23,7 +23,7 @@ ts_forecast_by(source, group_col, date_col, target_col, method, horizon, frequen
   → group_col, forecast_step, ds, yhat, yhat_lower, yhat_upper, model_name, level
 ```
 
-- `source` is a table name as a string; the columns are unquoted. Materialise a CTE into a table first.
+- `source` is a table name as a string; the columns are unquoted column names, not expressions (`store || '-' || region` fails with a binder error: build the key in a table first). Materialise a CTE into a table first.
 - `frequency` (`'1d'`, `'1h'`, `'1w'`, `'1mo'`, `'1q'`, `'1y'`, or `'1 day'`) has no default.
 - Method names are case-sensitive: `'AutoETS'` works, `'autoets'` is an error.
 - `params` is a STRUCT (`{seasonal_period: 7}`, keeps numbers typed) or a MAP of strings (`MAP{'seasonal_period': '7'}`). Never mix numbers and strings in one MAP: `MAP{'seasonal_period': 7, 'model': 'AAA'}` fails; use the STRUCT. An unknown key is an error.
