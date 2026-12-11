@@ -79,21 +79,21 @@ SELECT COUNT(*) FROM ts_conformal_by('cbt', g, ds, actual, forecast, point);
 # --- A 2024-02-01: point 30.0, lower 28.095, upper 31.905 (within 1e-9) ---
 query I
 SELECT ABS(point - 30.0) < 1e-9 AND ABS(lower - 28.094999999999995) < 1e-9 AND ABS(upper - 31.905000000000005) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'A' AND date_col = DATE '2024-02-01';
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'A' AND ds = DATE '2024-02-01';
 ----
 true
 
 # --- A 2024-02-02: point 10.0, lower 8.095, upper 11.905 ---
 query I
 SELECT ABS(point - 10.0) < 1e-9 AND ABS(lower - 8.094999999999995) < 1e-9 AND ABS(upper - 11.905000000000005) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'A' AND date_col = DATE '2024-02-02';
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'A' AND ds = DATE '2024-02-02';
 ----
 true
 
 # --- A 2024-02-03: point 20.0, lower 18.095, upper 21.905 ---
 query I
 SELECT ABS(point - 20.0) < 1e-9 AND ABS(lower - 18.094999999999995) < 1e-9 AND ABS(upper - 21.905000000000005) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'A' AND date_col = DATE '2024-02-03';
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'A' AND ds = DATE '2024-02-03';
 ----
 true
 
@@ -101,35 +101,35 @@ true
 # list 5, 50, 25 proves the output is NOT value-sorted, D-01/D4) ---
 query I
 SELECT ABS(point - 5.0) < 1e-9 AND ABS(lower - (-14.05)) < 1e-9 AND ABS(upper - 24.05) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'B' AND date_col = DATE '2024-02-01';
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'B' AND ds = DATE '2024-02-01';
 ----
 true
 
 # --- B 2024-02-02: point 50.0, lower 30.95, upper 69.05 ---
 query I
 SELECT ABS(point - 50.0) < 1e-9 AND ABS(lower - 30.95) < 1e-9 AND ABS(upper - 69.05) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'B' AND date_col = DATE '2024-02-02';
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'B' AND ds = DATE '2024-02-02';
 ----
 true
 
 # --- B 2024-02-03: point 25.0, lower 5.95, upper 44.05 ---
 query I
 SELECT ABS(point - 25.0) < 1e-9 AND ABS(lower - 5.949999999999999) < 1e-9 AND ABS(upper - 44.05) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'B' AND date_col = DATE '2024-02-03';
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'B' AND ds = DATE '2024-02-03';
 ----
 true
 
 # --- A conformity_score = 1.905, n_calibration = 20, method = symmetric ---
 query I
 SELECT ABS(conformity_score - 1.9050000000000056) < 1e-9 AND n_calibration = 20 AND method = 'symmetric'
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'A' LIMIT 1;
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'A' LIMIT 1;
 ----
 true
 
 # --- B conformity_score = 19.05 ---
 query I
 SELECT ABS(conformity_score - 19.05) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'B' LIMIT 1;
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'B' LIMIT 1;
 ----
 true
 
@@ -143,14 +143,14 @@ true
 # --- alpha := 0.2 via named STRUCT params gives A conformity_score 1.715 ---
 query I
 SELECT ABS(conformity_score - 1.7150000000000019) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point, params := {'alpha': 0.2}) WHERE group_col = 'A' LIMIT 1;
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point, params := {'alpha': 0.2}) WHERE g = 'A' LIMIT 1;
 ----
 true
 
 # --- alpha via positional MAP{'alpha': '0.2'} agrees with the STRUCT form ---
 query I
 SELECT ABS(conformity_score - 1.7150000000000019) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point, MAP{'alpha': '0.2'}) WHERE group_col = 'A' LIMIT 1;
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point, MAP{'alpha': '0.2'}) WHERE g = 'A' LIMIT 1;
 ----
 true
 
@@ -185,8 +185,8 @@ same length: 2 vs 1
 # --- per group (default): 2 rows, A 1.905, B 19.05 ---
 query I
 SELECT COUNT(*) = 2 AND bool_and(
-    (group_col = 'A' AND ABS(conformity_score - 1.9050000000000056) < 1e-9) OR
-    (group_col = 'B' AND ABS(conformity_score - 19.05) < 1e-9)
+    (g = 'A' AND ABS(conformity_score - 1.9050000000000056) < 1e-9) OR
+    (g = 'B' AND ABS(conformity_score - 19.05) < 1e-9)
 )
 FROM ts_conformal_calibrate('cbt', g, actual, forecast);
 ----
@@ -198,7 +198,7 @@ SELECT
     (SELECT conformity_score FROM ts_conformal_calibrate('cbt', g, actual, forecast, params := {'pooled': true})) =
     (SELECT conformity_score FROM ts_conformal_calibrate('cbt', g, actual, forecast, params := MAP{'pooled': 'true'}))
     AND ABS((SELECT conformity_score FROM ts_conformal_calibrate('cbt', g, actual, forecast, params := {'pooled': true})) - 17.075000000000003) < 1e-9
-    AND (SELECT group_col IS NULL FROM ts_conformal_calibrate('cbt', g, actual, forecast, params := {'pooled': true}))
+    AND (SELECT g IS NULL FROM ts_conformal_calibrate('cbt', g, actual, forecast, params := {'pooled': true}))
     AND (SELECT COUNT(*) FROM ts_conformal_calibrate('cbt', g, actual, forecast, params := {'pooled': true})) = 1;
 ----
 true
@@ -207,7 +207,7 @@ true
 query I
 SELECT STRING_AGG(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_conformal_calibrate('cbt', g, actual, forecast) LIMIT 0);
 ----
-group_col,method,conformity_score,coverage,nominal_level,n_calibration,calibration_insufficient
+g,method,conformity_score,coverage,nominal_level,n_calibration,calibration_insufficient
 
 # --- asymmetric is rejected: two margins cannot collapse into one score ---
 statement error
@@ -239,7 +239,7 @@ SELECT COUNT(*) FROM ts_conformal_apply_by('cfut', g, ds, fc, 'cal_by_group');
 query I
 SELECT ABS(lower - 28.094999999999995) < 1e-9 AND ABS(upper - 31.905000000000005) < 1e-9
 FROM ts_conformal_apply_by('cfut', g, ds, fc, 'cal_by_group')
-WHERE group_col = 'A' AND date_col = DATE '2024-02-01';
+WHERE g = 'A' AND ds = DATE '2024-02-01';
 ----
 true
 
@@ -247,7 +247,7 @@ true
 query I
 SELECT ABS(lower - 12.925) < 1e-9 AND ABS(upper - 47.075) < 1e-9
 FROM ts_conformal_apply_by('cfut', g, ds, fc, 'cal_pooled')
-WHERE group_col = 'A' AND date_col = DATE '2024-02-01';
+WHERE g = 'A' AND ds = DATE '2024-02-01';
 ----
 true
 
@@ -259,7 +259,7 @@ CREATE TABLE cfut_extra AS SELECT * FROM cfut UNION ALL SELECT 'C', DATE '2024-0
 query I
 SELECT point IS NOT NULL AND lower IS NULL AND upper IS NULL
 FROM ts_conformal_apply_by('cfut_extra', g, ds, fc, 'cal_by_group')
-WHERE group_col = 'C';
+WHERE g = 'C';
 ----
 true
 
@@ -267,7 +267,7 @@ true
 query I
 SELECT STRING_AGG(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_conformal_apply_by('cfut', g, ds, fc, 'cal_by_group') LIMIT 0);
 ----
-group_col,date_col,point,lower,upper,method,conformity_score,yhat,yhat_lower,yhat_upper,level
+g,ds,point,lower,upper,method,conformity_score,yhat,yhat_lower,yhat_upper,level
 
 # =============================================================================
 # 16-01 ts_interval_width_by
@@ -304,7 +304,7 @@ true
 query I
 SELECT STRING_AGG(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_interval_width_by('iw', grp, ds, lo, up) LIMIT 0);
 ----
-group_col,mean_width,n_intervals
+grp,mean_width,n_intervals
 
 # =============================================================================
 # 16-02 split insufficiency / alpha / non-finite (Task 1 tracer)
@@ -618,7 +618,7 @@ INSERT INTO cad VALUES
 # --- ts_conformal_by adaptive: half-widths 1.905/3.81/0.9525 (in date_col
 # order: d=1, d=2, d=0.5), coverage 0.95 on every row ---
 query I
-SELECT STRING_AGG(printf('%.4f', ABS(lower - point)), ',' ORDER BY date_col)
+SELECT STRING_AGG(printf('%.4f', ABS(lower - point)), ',' ORDER BY dt)
 FROM ts_conformal_by('cad', g, dt, a, f, p, params := {'method': 'adaptive'}, difficulty_col := d);
 ----
 1.9050,3.8100,0.9525
@@ -656,9 +656,9 @@ INSERT INTO cfut_d2_only VALUES ('g', 101, 10.0, 2.0);
 
 query I
 SELECT
-    (SELECT lower FROM ts_conformal_apply_by('cfut_full', g, dt, fc, 'cal_adaptive', difficulty_col := d) WHERE date_col = 101)
+    (SELECT lower FROM ts_conformal_apply_by('cfut_full', g, dt, fc, 'cal_adaptive', difficulty_col := d) WHERE dt = 101)
     = (SELECT lower FROM ts_conformal_apply_by('cfut_d2_only', g, dt, fc, 'cal_adaptive', difficulty_col := d))
-    AND (SELECT upper FROM ts_conformal_apply_by('cfut_full', g, dt, fc, 'cal_adaptive', difficulty_col := d) WHERE date_col = 101)
+    AND (SELECT upper FROM ts_conformal_apply_by('cfut_full', g, dt, fc, 'cal_adaptive', difficulty_col := d) WHERE dt = 101)
     = (SELECT upper FROM ts_conformal_apply_by('cfut_d2_only', g, dt, fc, 'cal_adaptive', difficulty_col := d));
 ----
 true
@@ -1049,13 +1049,13 @@ INSERT INTO wr03_cal_extra_null VALUES ('A', 'symmetric', 1.0), (NULL, 'symmetri
 
 query I
 SELECT ABS(conformity_score - 1.0) < 1e-12
-FROM ts_conformal_apply_by('wr03_fc', g, dt, fc, 'wr03_cal_extra_null') WHERE group_col = 'A';
+FROM ts_conformal_apply_by('wr03_fc', g, dt, fc, 'wr03_cal_extra_null') WHERE g = 'A';
 ----
 true
 
 query I
 SELECT conformity_score IS NULL AND lower IS NULL AND upper IS NULL
-FROM ts_conformal_apply_by('wr03_fc', g, dt, fc, 'wr03_cal_extra_null') WHERE group_col = 'B';
+FROM ts_conformal_apply_by('wr03_fc', g, dt, fc, 'wr03_cal_extra_null') WHERE g = 'B';
 ----
 true
 
@@ -1069,6 +1069,6 @@ INSERT INTO wr03_cal_a_only VALUES ('A', 'symmetric', 1.0);
 
 query I
 SELECT conformity_score IS NULL AND lower IS NULL AND upper IS NULL
-FROM ts_conformal_apply_by('wr03_fc', g, dt, fc, 'wr03_cal_a_only') WHERE group_col = 'B';
+FROM ts_conformal_apply_by('wr03_fc', g, dt, fc, 'wr03_cal_a_only') WHERE g = 'B';
 ----
 true

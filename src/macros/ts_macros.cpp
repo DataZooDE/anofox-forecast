@@ -133,7 +133,7 @@ FROM query_table(stats_table::VARCHAR)
 R"(
 WITH quality_data AS (
     SELECT
-        unique_id_col AS unique_id,
+        unique_id_col,
         _ts_data_quality(
             -- CR-02 fix: drop NULL-dated rows (value+date together) before they reach
             -- the scalar function, matching ts_stats_by's/the aggregates' "drop this
@@ -147,7 +147,7 @@ WITH quality_data AS (
     GROUP BY unique_id_col
 )
 SELECT
-    unique_id,
+    #1,
     (_quality).structural_score AS structural_score,
     (_quality).temporal_score AS temporal_score,
     (_quality).magnitude_score AS magnitude_score,
@@ -298,10 +298,15 @@ WHERE date_col >= _first_nz AND date_col <= _last_nz
 
     // ts_fill_nulls_const_by: Fill NULL values with constant (table-based)
     // C++ API: ts_fill_nulls_const_by(table_name, group_col, date_col, value_col, fill_value)
-    // Note: All input columns are preserved; filled value is added as 'filled_value' column
+    // Note: All input columns are preserved; NULLs in value_col are filled in place
     {"ts_fill_nulls_const_by", {"source", "group_col", "date_col", "value_col", "fill_value", nullptr}, {{nullptr, nullptr}},
 R"(
-SELECT *, COALESCE(value_col, fill_value) AS filled_value
+-- #332: the value column itself is filled, in place, keeping its name and type; every
+-- other column passes through. alias() is the column name, so the CASE is constant per column.
+SELECT * FROM query_table(source::VARCHAR) WHERE false
+UNION ALL
+SELECT COALESCE(COLUMNS(*), CASE WHEN alias(COLUMNS(*)) = alias(value_col)
+                                 THEN cast_to_type(fill_value, COLUMNS(*)) END)
 FROM query_table(source::VARCHAR)
 ORDER BY group_col, date_col
 )",
@@ -311,13 +316,15 @@ ORDER BY group_col, date_col
 
     // ts_fill_nulls_forward_by: Forward fill (LOCF) (table-based)
     // C++ API: ts_fill_nulls_forward_by(table_name, group_col, date_col, value_col)
-    // Note: All input columns are preserved; filled value is added as 'filled_value' column
+    // Note: All input columns are preserved; NULLs in value_col are filled in place
     {"ts_fill_nulls_forward_by", {"source", "group_col", "date_col", "value_col", nullptr}, {{nullptr, nullptr}},
 R"(
-SELECT *,
-    COALESCE(value_col, LAG(value_col IGNORE NULLS) OVER (
-        PARTITION BY group_col ORDER BY date_col
-    )) AS filled_value
+-- #332: the value column itself is filled, in place, keeping its name and type; every
+-- other column passes through. alias() is the column name, so the CASE is constant per column.
+SELECT * FROM query_table(source::VARCHAR) WHERE false
+UNION ALL
+SELECT COALESCE(COLUMNS(*), CASE WHEN alias(COLUMNS(*)) = alias(value_col)
+                                 THEN cast_to_type(LAG(value_col IGNORE NULLS) OVER (PARTITION BY group_col ORDER BY date_col), COLUMNS(*)) END)
 FROM query_table(source::VARCHAR)
 ORDER BY group_col, date_col
 )",
@@ -327,13 +334,15 @@ ORDER BY group_col, date_col
 
     // ts_fill_nulls_backward_by: Backward fill (NOCB) (table-based)
     // C++ API: ts_fill_nulls_backward_by(table_name, group_col, date_col, value_col)
-    // Note: All input columns are preserved; filled value is added as 'filled_value' column
+    // Note: All input columns are preserved; NULLs in value_col are filled in place
     {"ts_fill_nulls_backward_by", {"source", "group_col", "date_col", "value_col", nullptr}, {{nullptr, nullptr}},
 R"(
-SELECT *,
-    COALESCE(value_col, LEAD(value_col IGNORE NULLS) OVER (
-        PARTITION BY group_col ORDER BY date_col
-    )) AS filled_value
+-- #332: the value column itself is filled, in place, keeping its name and type; every
+-- other column passes through. alias() is the column name, so the CASE is constant per column.
+SELECT * FROM query_table(source::VARCHAR) WHERE false
+UNION ALL
+SELECT COALESCE(COLUMNS(*), CASE WHEN alias(COLUMNS(*)) = alias(value_col)
+                                 THEN cast_to_type(LEAD(value_col IGNORE NULLS) OVER (PARTITION BY group_col ORDER BY date_col), COLUMNS(*)) END)
 FROM query_table(source::VARCHAR)
 ORDER BY group_col, date_col
 )",
@@ -343,7 +352,7 @@ ORDER BY group_col, date_col
 
     // ts_fill_nulls_mean_by: Fill with series mean via the Rust fill_nulls_mean (table-based)
     // C++ API: ts_fill_nulls_mean_by(table_name, group_col, date_col, value_col)
-    // Note: All input columns are preserved; filled value is added as 'filled_value' column
+    // Note: All input columns are preserved; value_col is replaced by the filled series in place
     {"ts_fill_nulls_mean_by", {"source", "group_col", "date_col", "value_col", nullptr}, {{nullptr, nullptr}},
 R"(
 WITH _src AS (
@@ -363,10 +372,20 @@ _unnested AS (
         UNNEST(range(1, len(__ts_list) + 1)) AS __ts_rn2,
         UNNEST(__ts_list) AS __ts_v
     FROM _filled
+),
+_joined AS (
+    SELECT _src.* EXCLUDE (__ts_rn), __ts_v AS __ts_fill
+    FROM _src
+    JOIN _unnested ON group_col IS NOT DISTINCT FROM __ts_g AND __ts_rn = __ts_rn2
 )
-SELECT _src.* EXCLUDE (__ts_rn), __ts_v AS filled_value
-FROM _src
-JOIN _unnested ON group_col IS NOT DISTINCT FROM __ts_g AND __ts_rn = __ts_rn2
+-- #332: value_col is replaced by the filled series (NaN filled too), in place, keeping its
+-- name and type; alias() is the column name, so the CASE is constant per column.
+SELECT * FROM query_table(source::VARCHAR) WHERE false
+UNION ALL
+SELECT CASE WHEN alias(COLUMNS(* EXCLUDE (__ts_fill))) = alias(value_col)
+            THEN cast_to_type(__ts_fill, COLUMNS(* EXCLUDE (__ts_fill)))
+            ELSE COLUMNS(* EXCLUDE (__ts_fill)) END
+FROM _joined
 ORDER BY group_col, date_col
 )",
     "Fills NULL values in each group's time series with the group mean, computed in Rust "
@@ -398,13 +417,17 @@ _unnested AS (
         UNNEST(__ts_list) AS __ts_v
     FROM _diffed
 )
+-- #334: the differenced series keeps the value column's name (the empty first branch
+-- names the columns; UNION ALL takes its names from it).
+SELECT group_col, date_col, value_col FROM query_table(source::VARCHAR) WHERE false
+UNION ALL
 SELECT
     group_col,
     date_col,
-    __ts_v AS diff_value
+    __ts_v
 FROM _src
 JOIN _unnested ON group_col IS NOT DISTINCT FROM __ts_g AND __ts_rn = __ts_rn2
-ORDER BY group_col, date_col
+ORDER BY 1, 2
 )",
     "Computes d-th order differences for each group's time series in Rust (numpy diff(n=diff_order)): "
     "value[t] - value[t-1] applied diff_order times. seasonal_lag (default 1) sets the lag-k difference "
@@ -738,7 +761,7 @@ ORDER BY ALL
      {{"params", "MAP{}"}, {nullptr, nullptr}},
 R"(
 WITH _rows AS (
-    SELECT group_col, date_col, group_col AS _g, target_col::DOUBLE AS _y,
+    SELECT group_col, date_col, target_col, group_col AS _g,
            row_number() OVER (PARTITION BY group_col ORDER BY date_col) AS _pos
     FROM query_table(source::VARCHAR)
 ),
@@ -747,7 +770,7 @@ _fit AS (
     FROM query_table(source::VARCHAR)
     GROUP BY group_col
 )
-SELECT #1, #2, _y AS y, (f._f).insample_fitted[r._pos] AS fitted,
+SELECT #1, #2, #3, (f._f).insample_fitted[r._pos] AS fitted,
        (f._f).residuals[r._pos] AS residual, (f._f).model_name AS model_name
 FROM _rows r JOIN _fit f ON r._g IS NOT DISTINCT FROM f._g
 ORDER BY ALL
@@ -785,8 +808,9 @@ _comp AS (
 ),
 _c AS (
     SELECT #1, _dates, unnest(_cs, recursive := true) FROM _comp
-)
-SELECT #1, forecast_step, ds, component, value
+),
+_out AS (
+SELECT #1 AS __ts_g, forecast_step, ds AS __ts_d, component, value
 FROM (
     SELECT #1, component,
            unnest(generate_series(1, len(values)))::INTEGER AS forecast_step,
@@ -795,6 +819,13 @@ FROM (
     FROM _c
     WHERE values IS NOT NULL
 )
+)
+-- Output names (#334): the empty first branch names the key and date columns after the
+-- caller's; UNION ALL takes its column names from the first branch.
+SELECT group_col, _out.forecast_step, date_col, _out.* EXCLUDE (__ts_g, forecast_step, __ts_d)
+FROM query_table(source::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
 ORDER BY 1, 2, 4
 )",
     "Long form of ts_forecast_explain_by: one row per (group, forecast_step, component) with ds (future "
@@ -840,6 +871,8 @@ FROM classification_data
 R"(
 WITH ordered_data AS (
     SELECT
+        date_col,
+        value_col,
         date_col AS _dt,
         value_col AS _val,
         ROW_NUMBER() OVER (ORDER BY date_col) AS _idx
@@ -864,8 +897,8 @@ cp_result AS (
     FROM query_table(source::VARCHAR)
 )
 SELECT
-    od._dt AS date_col,
-    od._val AS value_col,
+    -- #334: date and value keep the caller's names.
+    od.* EXCLUDE (_dt, _val, _idx),
     CASE WHEN (od._idx - lc._lead) BETWEEN 1 AND len((cp.cp).is_changepoint)
          THEN (cp.cp).is_changepoint[od._idx - lc._lead]
          ELSE NULL END AS is_changepoint,
@@ -971,7 +1004,8 @@ FROM forecast_result
     // Supports both Polars-style ('1d', '1h', '30m', '1w', '1mo', '1q', '1y') and DuckDB INTERVAL ('1 day', '1 hour')
     {"ts_forecast_by", {"source", "group_col", "date_col", "target_col", "method", "horizon", "frequency", nullptr}, {{"params", "MAP{}"}, {nullptr, nullptr}},
 R"(
-SELECT #1, forecast_step, ds, yhat, yhat_lower, yhat_upper, model_name, level
+WITH _out AS (
+SELECT #1 AS __ts_g, forecast_step, ds AS __ts_d, yhat, yhat_lower, yhat_upper, model_name, level
 FROM (
     SELECT group_col,
            unnest(_ts_forecast_scalar(
@@ -985,6 +1019,13 @@ FROM (
     FROM query_table(source::VARCHAR)
     GROUP BY group_col
 )
+)
+-- Output names (#334): the empty first branch names the key and date columns after the
+-- caller's; UNION ALL takes its column names from the first branch.
+SELECT group_col, _out.forecast_step, date_col, _out.* EXCLUDE (__ts_g, forecast_step, __ts_d)
+FROM query_table(source::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
 )",
     "Generates forecasts for multiple time series grouped by one or more keys. Returns point forecasts with prediction intervals.",
     "SELECT * FROM ts_forecast_by('sales', product_id, date, qty, 'AutoETS', 12, '1d')",
@@ -1021,7 +1062,8 @@ SELECT * FROM _ts_forecast_native_impl((SELECT * FROM _ts_passthrough(source) OR
      {"source", "group_col", "date_col", "target_col", "members", "horizon", "frequency", nullptr},
      {{"combination_method", "''"}, {"seasonal_period", "0"}, {"confidence_level", "0.90"}, {nullptr, nullptr}},
 R"(
-SELECT #1, forecast_step, ds, yhat, yhat_lower, yhat_upper, model_name,
+WITH _out AS (
+SELECT #1 AS __ts_g, forecast_step, ds AS __ts_d, yhat, yhat_lower, yhat_upper, model_name,
        CASE WHEN yhat_lower IS NULL AND yhat_upper IS NULL THEN NULL ELSE confidence_level::DOUBLE END AS level
 FROM (
     SELECT group_col,
@@ -1038,6 +1080,13 @@ FROM (
     FROM query_table(source::VARCHAR)
     GROUP BY group_col
 )
+)
+-- Output names (#334): the empty first branch names the key and date columns after the
+-- caller's; UNION ALL takes its column names from the first branch.
+SELECT group_col, _out.forecast_step, date_col, _out.* EXCLUDE (__ts_g, forecast_step, __ts_d)
+FROM query_table(source::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
 )",
     "Generates ensemble forecasts from explicitly named member models per series. "
     "members is a VARCHAR[] list (e.g. ['AutoARIMA','AutoETS','Naive']). "
@@ -1338,7 +1387,12 @@ WHERE _j IS NOT NULL
     // Uses native streaming implementation to avoid LIST() memory issues
     {"ts_cv_forecast_by", {"ml_folds", "group_col", "date_col", "target_col", "method", nullptr}, {{"params", "MAP{}"}, {nullptr, nullptr}},
 R"(
-SELECT * FROM _ts_cv_forecast_native(
+WITH _out AS (
+-- The native names key/date by guessing from the folds layout and the target `y`;
+-- read its columns by position instead.
+SELECT #1 AS fold_id, #2 AS __ts_g, #3 AS __ts_d, #4 AS __ts_y, #5 AS split, #6 AS yhat,
+       #7 AS yhat_lower, #8 AS yhat_upper, #9 AS model_name, #10 AS level
+FROM _ts_cv_forecast_native(
     (SELECT
         group_col AS "__cv_grp__",
         date_col AS "__cv_dt__",
@@ -1348,6 +1402,13 @@ SELECT * FROM _ts_cv_forecast_native(
     method,
     params
 )
+)
+-- Output names (#334): key, date and target keep the caller's names; UNION ALL takes its
+-- column names from the empty first branch.
+SELECT _out.fold_id, group_col, date_col, target_col, _out.* EXCLUDE (fold_id, __ts_g, __ts_d, __ts_y)
+FROM query_table(ml_folds::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
 ORDER BY 1, 2, 3
 )",
     "Runs forecasts on all cross-validation folds and returns predictions with fold metadata.",
@@ -1487,7 +1548,8 @@ grouped_historical AS (
     SELECT
         __exog_grp__,
         LIST(__exog_dt__::TIMESTAMP ORDER BY __exog_dt__) AS _dates,
-        LIST(__exog_tgt__::DOUBLE ORDER BY __exog_dt__) AS _y_list
+        LIST(__exog_tgt__::DOUBLE ORDER BY __exog_dt__) AS _y_list,
+        ANY_VALUE(__exog_dt__) AS _d0
     FROM src
     GROUP BY __exog_grp__
 ),
@@ -1520,6 +1582,7 @@ forecast_data AS (
     SELECT
         h.__exog_grp__,
         h._dates,
+        h._d0,
         _ts_forecast_exog(
             h._y_list,
             COALESCE(x._xreg_list, []::DOUBLE[][]),
@@ -1531,21 +1594,33 @@ forecast_data AS (
     FROM grouped_historical h
     LEFT JOIN _xreg_lists x ON h.__exog_grp__ = x.__exog_grp__
     LEFT JOIN _future_xreg_lists fx ON h.__exog_grp__ = fx.__exog_fgrp__
-)
+),
+_steps AS (
 SELECT
-    __exog_grp__ AS id,
+    __exog_grp__,
+    _d0,
     UNNEST(generate_series(1, len((fcst).point)))::INTEGER AS forecast_step,
-    UNNEST(_ts_future_dates(_dates, len((fcst).point)::INTEGER, (SELECT _interval FROM _freq))) AS date,
+    UNNEST(_ts_future_dates(_dates, len((fcst).point)::INTEGER, (SELECT _interval FROM _freq))) AS _fdt,
     UNNEST((fcst).point) AS yhat,
     UNNEST((fcst).lower) AS yhat_lower,
     UNNEST((fcst).upper) AS yhat_upper,
     (fcst).model AS model_name,
-    -- Appended (#280): ds (the same value as date, the name every other forecast
-    -- uses) and level (interval coverage; NULL without an interval).
-    UNNEST(_ts_future_dates(_dates, len((fcst).point)::INTEGER, (SELECT _interval FROM _freq))) AS ds,
     (fcst).level AS level
 FROM forecast_data
-ORDER BY __exog_grp__, forecast_step
+),
+_out AS (
+SELECT __exog_grp__ AS __ts_g, forecast_step,
+       cast_to_type(_fdt, _d0) AS __ts_d,  -- #331: the input date type
+       yhat, yhat_lower, yhat_upper, model_name, level
+FROM _steps
+)
+-- Output names (#334): the empty first branch names the key and date columns after the
+-- caller's; UNION ALL takes its column names from the first branch.
+SELECT group_col, _out.forecast_step, date_col, _out.* EXCLUDE (__ts_g, forecast_step, __ts_d)
+FROM query_table(source::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
+ORDER BY 1, 2
 )",
     "Generates forecasts for multiple time series using exogenous regressors.",
     "SELECT * FROM ts_forecast_exog_by('sales', product_id, date, qty, 'future_features', 'AutoARIMA', 12, '1d')",
@@ -1600,16 +1675,18 @@ WITH _params AS (
 src AS (
     SELECT
         group_col AS _grp,
+        date_col AS _d,
         date_trunc('second', date_col::TIMESTAMP) AS _dt,
         value_col AS _val
     FROM query_table(source::VARCHAR)
 ),
 _cutoff AS (
     SELECT date_trunc('second', cutoff_date::TIMESTAMP) AS _cutoff_ts
-)
+),
+_out AS (
 SELECT
-    _grp AS group_col,
-    _dt AS date_col,
+    _grp,
+    _d,
     CASE
         WHEN _dt <= (SELECT _cutoff_ts FROM _cutoff) THEN _val
         WHEN (SELECT _strategy FROM _params) = 'null' THEN NULL
@@ -1620,9 +1697,14 @@ SELECT
                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
             )
         ELSE _val
-    END AS value_col
+    END AS _v
 FROM src
-ORDER BY _grp, _dt
+)
+-- Output names and date type (#334, #331): the caller's names, the input date type.
+SELECT group_col, date_col, value_col FROM query_table(source::VARCHAR) WHERE false
+UNION ALL
+SELECT _grp, _d, _v FROM _out
+ORDER BY 1, 2
 )",
     "Fills unknown (NULL) feature values using a specified strategy for cross-validation.",
     "SELECT * FROM ts_fill_unknown_by('cv_data', product_id, date, feature_col, 'last_value')",
@@ -1658,9 +1740,10 @@ validation AS (
         CASE WHEN s._dt IS NOT NULL THEN TRUE ELSE FALSE END AS _found
     FROM all_expected ae
     LEFT JOIN src s ON ae._grp = s._grp AND ae._expected_dt = s._dt
-)
+),
+_out AS (
 SELECT
-    _grp AS group_col,
+    _grp AS __ts_g,
     BOOL_AND(_found) AS is_valid,
     COUNT(*) AS n_expected,
     SUM(CASE WHEN _found THEN 1 ELSE 0 END)::BIGINT AS n_found,
@@ -1668,7 +1751,13 @@ SELECT
     LIST(_expected_dt ORDER BY _expected_dt) FILTER (WHERE NOT _found) AS missing_timestamps
 FROM validation
 GROUP BY _grp
-ORDER BY _grp
+)
+-- Output names (#334): the key column keeps the caller's name.
+SELECT group_col, _out.* EXCLUDE (__ts_g)
+FROM query_table(source::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
+ORDER BY 1
 )",
     "Validates that timestamps are unique, monotonically increasing, and match the expected frequency per group.",
     "SELECT * FROM ts_validate_timestamps_by('sales', product_id, date, qty, '1d')",
@@ -1860,6 +1949,7 @@ _freq AS (
 src AS (
     SELECT DISTINCT
         group_col AS _grp,
+        date_col AS _d,
         date_trunc('second', date_col::TIMESTAMP) AS _dt
     FROM query_table(source::VARCHAR)
 ),
@@ -1907,10 +1997,11 @@ fold_bounds AS (
         f.test_start,
         f.test_end
     FROM folds_with_embargo f
-)
+),
+_out AS (
 SELECT
-    s._grp AS group_col,
-    s._dt AS date_col,
+    s._grp AS __ts_g,
+    s._d AS __ts_d,
     fb.fold_id::BIGINT AS fold_id,
     CASE
         WHEN s._dt >= fb.train_start AND s._dt <= fb.train_end THEN 'train'
@@ -1921,7 +2012,13 @@ FROM src s
 CROSS JOIN fold_bounds fb
 WHERE (s._dt >= fb.train_start AND s._dt <= fb.train_end)
    OR (s._dt >= fb.test_start AND s._dt <= fb.test_end)
-ORDER BY fb.fold_id, s._grp, s._dt
+)
+-- Output names and date type (#334, #331): the caller's names, the input date type.
+SELECT group_col, date_col, _out.* EXCLUDE (__ts_g, __ts_d)
+FROM query_table(source::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
+ORDER BY 3, 1, 2
 )",
     "Memory-efficient cross-validation split using row indices instead of full data copies.",
     "SELECT * FROM ts_cv_split_index_by('sales', product_id, date, qty, 3, 12, '1d')",
@@ -2106,10 +2203,11 @@ conformal_calc AS (
         ) AS conf_result
     FROM per_group
     WHERE len(_points) > 0
-)
+),
+_out AS (
 SELECT
-    _grp AS group_col,
-    UNNEST(_points).t AS date_col,
+    _grp AS __ts_g,
+    UNNEST(_points).t AS __ts_d,
     UNNEST((conf_result).point) AS point,
     UNNEST((conf_result).lower) AS lower,
     UNNEST((conf_result).upper) AS upper,
@@ -2125,6 +2223,13 @@ SELECT
     UNNEST((conf_result).upper) AS yhat_upper,
     (conf_result).nominal_level AS level
 FROM conformal_calc
+)
+-- Output names (#334): the empty first branch names the key and date columns after the
+-- caller's; UNION ALL takes its column names from the first branch.
+SELECT group_col, date_col, _out.* EXCLUDE (__ts_g, __ts_d)
+FROM query_table(backtest_results::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
 )",
     "One-step conformal prediction: calibrates on backtest residuals and applies to new forecasts, one row per (group, date).",
     "SELECT * FROM ts_conformal_by('backtest', product_id, date, actual, forecast, point_forecast)",
@@ -2177,9 +2282,10 @@ calibrated AS (
             (SELECT _method FROM _params)
         ) AS cal_result
     FROM per_key
-)
+),
+_out AS (
 SELECT
-    _grp AS group_col,
+    _grp AS __ts_g,
     (cal_result).method AS method,
     (cal_result).conformity_score AS conformity_score,
     (cal_result).coverage AS coverage,
@@ -2187,6 +2293,12 @@ SELECT
     (cal_result).n_calibration AS n_calibration,
     (cal_result).calibration_insufficient AS calibration_insufficient
 FROM calibrated
+)
+-- Output names (#334): the key column keeps the caller's name.
+SELECT group_col, _out.* EXCLUDE (__ts_g)
+FROM query_table(backtest_results::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
 )",
     "Calibrates a conformal predictor per group (or pooled on request) and returns the calibration profile for reuse.",
     "SELECT * FROM ts_conformal_calibrate('backtest', product_id, actual, forecast)",
@@ -2195,8 +2307,9 @@ FROM calibrated
     // ts_conformal_apply_by: Apply a calibration TABLE (ts_conformal_calibrate output) to new
     // forecasts, one row per (group, forecast row) (Phase 16 D-01/D-03/D-14)
     // C++ API: ts_conformal_apply_by(forecast_results, group_col, date_col, forecast_col, calibration)
-    // `calibration` names a table holding ts_conformal_calibrate's output columns (group_col,
-    // method, conformity_score); it must hold at MOST one row per group_col value. Per forecast
+    // `calibration` names a table holding ts_conformal_calibrate's output columns: the group key
+    // FIRST (any name; read by position), then method and conformity_score. It must hold at MOST
+    // one row per key value. Per forecast
     // group: the calibration row whose group_col matches is used if one exists, otherwise bounds
     // come back NULL for that group's rows.
     // Phase 16 WR-03 fix: a NULL group_col row is treated as the pooled fallback ONLY when it is
@@ -2218,19 +2331,19 @@ R"(
 WITH cal AS (
     -- UNION ALL BY NAME with an empty typed row (#280): a calibration table
     -- without a nominal_level column (hand-built) still binds, with NULL level.
-    SELECT * FROM query_table(calibration::VARCHAR)
-    UNION ALL BY NAME
-    SELECT NULL::DOUBLE AS nominal_level WHERE false
+    -- The key is the calibration table's first column, whatever its name (#334:
+    -- ts_conformal_calibrate names it after the caller's group column).
+    SELECT #1 AS __ts_cal_g, * FROM (
+        SELECT * FROM query_table(calibration::VARCHAR)
+        UNION ALL BY NAME
+        SELECT NULL::DOUBLE AS nominal_level WHERE false
+    )
 ),
 cal_dupe_check AS (
-    -- NOTE: `cal.group_col` must stay qualified (never a bare `group_col`)
-    -- here -- a bare `group_col` is textually identical to this macro's own
-    -- `group_col` parameter name and would be substituted with the caller's
-    -- argument (e.g. a plain column name like `g`), breaking the binder.
     SELECT CASE WHEN COUNT(*) > 0 THEN
         error('ts_conformal_apply_by: calibration table has more than one row for the same group_col value (it must hold at most one row per group_col value, including at most one pooled row with group_col = NULL)')
     ELSE NULL END AS _err
-    FROM (SELECT cal.group_col FROM cal GROUP BY cal.group_col HAVING COUNT(*) > 1) _dupes
+    FROM (SELECT __ts_cal_g FROM cal GROUP BY __ts_cal_g HAVING COUNT(*) > 1) _dupes
 ),
 cal_pooled_eligible AS (
     SELECT (COUNT(*) = 1) AS _eligible FROM cal
@@ -2254,8 +2367,8 @@ matched AS (
     FROM per_group pg
     CROSS JOIN cal_pooled_eligible eligible
     CROSS JOIN cal_dupe_check dupe_check
-    LEFT JOIN cal direct ON direct.group_col = pg._grp
-    LEFT JOIN cal pooled ON pooled.group_col IS NULL AND eligible._eligible
+    LEFT JOIN cal direct ON direct.__ts_cal_g = pg._grp
+    LEFT JOIN cal pooled ON pooled.__ts_cal_g IS NULL AND eligible._eligible
 ),
 applied AS (
     SELECT
@@ -2266,10 +2379,11 @@ applied AS (
         _level,
         ts_conformal_intervals([pt.p FOR pt IN _points], _score, _method, [pt.d FOR pt IN _points]) AS _bounds
     FROM matched
-)
+),
+_out AS (
 SELECT
-    _grp AS group_col,
-    UNNEST(_points).t AS date_col,
+    _grp AS __ts_g,
+    UNNEST(_points).t AS __ts_d,
     UNNEST(_points).p AS point,
     UNNEST((_bounds).lower) AS lower,
     UNNEST((_bounds).upper) AS upper,
@@ -2281,6 +2395,12 @@ SELECT
     UNNEST((_bounds).upper) AS yhat_upper,
     _level AS level
 FROM applied
+)
+-- Output names (#334): key and date keep the caller's names.
+SELECT group_col, date_col, _out.* EXCLUDE (__ts_g, __ts_d)
+FROM query_table(forecast_results::VARCHAR), _out WHERE false
+UNION ALL
+SELECT * FROM _out
 )",
     "Applies a calibration table (from ts_conformal_calibrate) to new point forecasts, matching each group to its own row or a pooled row.",
     "SELECT * FROM ts_conformal_apply_by('forecasts', product_id, date, point_forecast, 'calibration_profile')",
@@ -2296,14 +2416,14 @@ FROM applied
 R"(
 WITH per_group AS (
     SELECT
-        group_col AS _grp,
+        group_col,
         LIST({l: lower_col::DOUBLE, u: upper_col::DOUBLE} ORDER BY date_col) AS _pairs,
         COUNT(*) FILTER (WHERE lower_col IS NOT NULL AND upper_col IS NOT NULL) AS _n_intervals
     FROM query_table(results::VARCHAR)
     GROUP BY group_col
 )
 SELECT
-    _grp AS group_col,
+    #1,
     ts_mean_interval_width(
         [pr.l FOR pr IN _pairs],
         [pr.u FOR pr IN _pairs]
@@ -2395,7 +2515,7 @@ SELECT * FROM _ts_stats_by_native(
 R"(
 WITH quality_data AS (
     SELECT
-        unique_id_col AS unique_id,
+        unique_id_col,
         _ts_data_quality(
             -- CR-02 fix: drop NULL-dated rows (value+date together) before they reach
             -- the scalar function, matching ts_stats_by's/the aggregates' "drop this
@@ -2409,7 +2529,7 @@ WITH quality_data AS (
     GROUP BY unique_id_col
 )
 SELECT
-    unique_id,
+    #1,
     (_quality).structural_score AS structural_score,
     (_quality).temporal_score AS temporal_score,
     (_quality).magnitude_score AS magnitude_score,

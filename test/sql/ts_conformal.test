@@ -292,7 +292,7 @@ SELECT COUNT(*) FROM ts_conformal_apply_by(
 
 # Test apply returns both groups
 query I
-SELECT COUNT(DISTINCT group_col) FROM ts_conformal_apply_by(
+SELECT COUNT(DISTINCT series_id) FROM ts_conformal_apply_by(
     'conformal_forecasts', series_id, date, point_forecast, 'conformal_calibration'
 );
 ----
@@ -338,18 +338,18 @@ SELECT COUNT(*) FROM ts_interval_width_by(
 # Series A: width = 15 (upper - lower = 110+5 - 100 = 15)
 # Series B: width = 10 (upper - lower = 110 - 100 = 10)
 query II
-SELECT group_col, mean_width FROM ts_interval_width_by(
+SELECT series_id, mean_width FROM ts_interval_width_by(
     'test_intervals', series_id, idx, lower_bound, upper_bound
-) ORDER BY group_col;
+) ORDER BY series_id;
 ----
 A	15.0
 B	10.0
 
 # Test n_intervals count
 query II
-SELECT group_col, n_intervals FROM ts_interval_width_by(
+SELECT series_id, n_intervals FROM ts_interval_width_by(
     'test_intervals', series_id, idx, lower_bound, upper_bound
-) ORDER BY group_col;
+) ORDER BY series_id;
 ----
 A	5
 B	5

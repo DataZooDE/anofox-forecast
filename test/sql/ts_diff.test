@@ -27,13 +27,13 @@ SELECT COUNT(*) FROM ts_diff_by('diff_series', id, date, val, 1);
 
 # First difference - check values
 query I
-SELECT COUNT(*) FROM ts_diff_by('diff_series', id, date, val, 1) WHERE diff_value IS NOT NULL;
+SELECT COUNT(*) FROM ts_diff_by('diff_series', id, date, val, 1) WHERE val IS NOT NULL;
 ----
 4
 
 # First difference should be 1.0 for linear increasing
 query I
-SELECT ABS(diff_value - 1.0) < 0.01 FROM ts_diff_by('diff_series', id, date, val, 1) WHERE diff_value IS NOT NULL ORDER BY date LIMIT 1;
+SELECT ABS(val - 1.0) < 0.01 FROM ts_diff_by('diff_series', id, date, val, 1) WHERE val IS NOT NULL ORDER BY date LIMIT 1;
 ----
 true
 
@@ -49,7 +49,7 @@ SELECT COUNT(*) FROM ts_diff_by('diff_series', id, date, val, 2);
 
 # Second difference - should have 3 non-null values
 query I
-SELECT COUNT(*) FROM ts_diff_by('diff_series', id, date, val, 2) WHERE diff_value IS NOT NULL;
+SELECT COUNT(*) FROM ts_diff_by('diff_series', id, date, val, 2) WHERE val IS NOT NULL;
 ----
 3
 
@@ -57,7 +57,7 @@ SELECT COUNT(*) FROM ts_diff_by('diff_series', id, date, val, 2) WHERE diff_valu
 # plan 12-07): the second-order difference of a LINEAR series (slope 1) is 0,
 # not the old lag-2 value 2.0. Verified against the built extension.
 query I
-SELECT ABS(diff_value - 0.0) < 0.01 FROM ts_diff_by('diff_series', id, date, val, 2) WHERE diff_value IS NOT NULL ORDER BY date LIMIT 1;
+SELECT ABS(val - 0.0) < 0.01 FROM ts_diff_by('diff_series', id, date, val, 2) WHERE val IS NOT NULL ORDER BY date LIMIT 1;
 ----
 true
 
@@ -76,12 +76,12 @@ FROM generate_series(0, 4) AS t(i);
 # The old lag-2 reading of this same call ([NULL, NULL, 8, 12, 16]) is now
 # reached via seasonal_lag := 2 instead (see ts_series_transforms_rust.test).
 query I
-SELECT COUNT(*) FROM ts_diff_by('quadratic_series', id, date, val, 2) WHERE diff_value IS NOT NULL;
+SELECT COUNT(*) FROM ts_diff_by('quadratic_series', id, date, val, 2) WHERE val IS NOT NULL;
 ----
 3
 
 query I
-SELECT ABS(diff_value - 2.0) < 0.01 FROM ts_diff_by('quadratic_series', id, date, val, 2) WHERE diff_value IS NOT NULL ORDER BY date LIMIT 1;
+SELECT ABS(val - 2.0) < 0.01 FROM ts_diff_by('quadratic_series', id, date, val, 2) WHERE val IS NOT NULL ORDER BY date LIMIT 1;
 ----
 true
 

@@ -170,11 +170,11 @@ FROM computed_stats;
 
 ```sql
 -- Per-series quality scores
-SELECT unique_id, (quality).overall_score
+SELECT series_id, overall_score
 FROM ts_data_quality_by('sales_data', series_id, ts, value, 10, '1d');
 
 -- Dataset-wide quality tier counts
-SELECT * FROM ts_data_quality_summary_by('sales_data', series_id, ts, value, 10);
+SELECT * FROM ts_data_quality_summary('sales_data', series_id, ts, value, 10);
 -- Returns: n_total, n_good (>=0.8), n_fair (0.5-0.8), n_poor (<0.5), avg_score
 ```
 

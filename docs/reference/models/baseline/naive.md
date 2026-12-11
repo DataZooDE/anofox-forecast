@@ -29,7 +29,7 @@ The simplest forecasting method. Repeats the last observed value for all future 
 |--------|------|-------------|
 | `group_col` | ANY | Series identifier (only for `_by` variant) |
 | `forecast_step` | INTEGER | Steps ahead of the last observation, `1` to `horizon` |
-| `ds` | (same type as input) | Forecast timestamp, always named `ds` whatever the input date column is called (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
+| `<date_col>` | (same type as input) | Forecast timestamp, under the caller's date column name (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
 | `yhat` | DOUBLE | Point forecast |
 | `yhat_lower` | DOUBLE | Lower prediction interval |
 | `yhat_upper` | DOUBLE | Upper prediction interval |
@@ -67,8 +67,8 @@ WITH naive AS (
 ets AS (
     SELECT * FROM ts_forecast_by('sales', product_id, date, val, 'AutoETS', 12, '1d', MAP{})
 )
-SELECT n.product_id, n.ds, n.yhat AS naive_fcst, e.yhat AS ets_fcst
-FROM naive n JOIN ets e ON n.product_id = e.product_id AND n.ds = e.ds;
+SELECT n.product_id, n.date, n.yhat AS naive_fcst, e.yhat AS ets_fcst
+FROM naive n JOIN ets e ON n.product_id = e.product_id AND n.date = e.date;
 ```
 
 ## Best For

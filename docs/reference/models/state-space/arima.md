@@ -56,7 +56,7 @@ SELECT * FROM ts_forecast_by('sales_data', product_id, date, revenue, 'ARIMA', 7
 |--------|------|-------------|
 | `group_col` | ANY | Series identifier (only for `_by` variant) |
 | `forecast_step` | INTEGER | Steps ahead of the last observation, `1` to `horizon` |
-| `ds` | (same type as input) | Forecast timestamp, always named `ds` whatever the input date column is called (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
+| `<date_col>` | (same type as input) | Forecast timestamp, under the caller's date column name (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
 | `yhat` | DOUBLE | Point forecast |
 | `yhat_lower` | DOUBLE | Lower prediction interval |
 | `yhat_upper` | DOUBLE | Upper prediction interval |
@@ -78,8 +78,8 @@ SELECT product_id,
 FROM range(0, 60) t(i)
 CROSS JOIN (SELECT unnest([1, 2]) AS product_id);
 
--- Non-seasonal ARIMA(1,1,1) — explicit order required (output date column is always "ds")
-SELECT forecast_step, ds, ROUND(yhat, 2) AS yhat, model_name
+-- Non-seasonal ARIMA(1,1,1) — explicit order required (the date keeps its name, "date")
+SELECT forecast_step, date, ROUND(yhat, 2) AS yhat, model_name
 FROM ts_forecast_by(
     'daily_sales', product_id, date, quantity, 'ARIMA', 7, '1d',
     MAP{'arima_order': '[1,1,1]'}

@@ -167,11 +167,11 @@ WITH model_comparison AS (
     SELECT 'Naive' AS model_tested, *
     FROM ts_cv_forecast_by('cv_folds', product_id, date, val, 'Naive', MAP{})
 )
--- Step 3: Aggregate accuracy metrics per model (actual is 'y', forecast is 'yhat')
+-- Step 3: Aggregate accuracy metrics per model (actual is 'val', forecast is 'yhat')
 SELECT
     model_tested,
-    ROUND(ts_mae(LIST(y ORDER BY date), LIST(yhat ORDER BY date)), 2) AS avg_mae,
-    ROUND(ts_rmse(LIST(y ORDER BY date), LIST(yhat ORDER BY date)), 2) AS avg_rmse
+    ROUND(ts_mae(LIST(val ORDER BY date), LIST(yhat ORDER BY date)), 2) AS avg_mae,
+    ROUND(ts_rmse(LIST(val ORDER BY date), LIST(yhat ORDER BY date)), 2) AS avg_rmse
 FROM model_comparison
 GROUP BY model_tested
 ORDER BY avg_mae;

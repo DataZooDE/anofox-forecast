@@ -139,20 +139,20 @@ SELECT * FROM ts_conformal_calibrate('ens_bt', id, y, yhat, MAP{'alpha': '0.1'})
 
 .print ''
 .print 'Calibrated conformity score per series (90% coverage):'
-SELECT * FROM ens_calib ORDER BY group_col;
+SELECT * FROM ens_calib ORDER BY id;
 
 -- Step 4: Generate final AutoEnsemble point forecasts (same config: top_k=3, Mean)
 CREATE OR REPLACE TABLE ens_fcst AS
 SELECT * FROM ts_forecast_by('ens_series', id, ds, y, 'AutoEnsemble', 5, '1d');
 
 -- Step 5: Apply each series' own conformal interval via ts_conformal_apply_by
--- (Phase 16 D-14: a calibration TABLE, matched per group_col, not a bare score)
+-- (Phase 16 D-14: a calibration TABLE, matched per series key, not a bare score)
 CREATE OR REPLACE TABLE ens_intervals AS
 SELECT * FROM ts_conformal_apply_by('ens_fcst', id, ds, yhat, 'ens_calib');
 
 .print ''
 .print 'AutoEnsemble forecast with 90% conformal intervals:'
-SELECT * FROM ens_intervals ORDER BY group_col, date_col;
+SELECT * FROM ens_intervals ORDER BY id, ds;
 
 -- DoD assertion: lower <= point <= upper for every horizon step
 .print ''
@@ -233,7 +233,7 @@ SELECT * FROM ts_conformal_calibrate('exp_bt', id, y, yhat, MAP{'alpha': '0.1'})
 
 .print ''
 .print 'Calibrated conformity score per series (90% coverage):'
-SELECT * FROM exp_calib ORDER BY group_col;
+SELECT * FROM exp_calib ORDER BY id;
 
 -- Step 4: Final explicit-member forecast (same member set and method)
 CREATE OR REPLACE TABLE exp_fcst AS
@@ -250,7 +250,7 @@ SELECT * FROM ts_conformal_apply_by('exp_fcst', id, ds, yhat, 'exp_calib');
 
 .print ''
 .print 'Explicit-member forecast with 90% conformal intervals:'
-SELECT * FROM exp_intervals ORDER BY group_col, date_col;
+SELECT * FROM exp_intervals ORDER BY id, ds;
 
 -- DoD assertion: lower <= point <= upper for every horizon step
 .print ''

@@ -64,12 +64,12 @@ SELECT * FROM ts_cv_forecast_by(
     'cv_folds_p1', store_id, date, revenue, 'AutoETS', MAP{}
 );
 
--- Step 3: metrics per fold (y = actual, yhat = forecast)
+-- Step 3: metrics per fold (revenue = actual, yhat = forecast)
 SELECT
     fold_id,
     COUNT(*) AS n_predictions,
-    ROUND(ts_mae(LIST(y ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae,
-    ROUND(ts_rmse(LIST(y ORDER BY date), LIST(yhat ORDER BY date)), 2) AS rmse,
+    ROUND(ts_mae(LIST(revenue ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae,
+    ROUND(ts_rmse(LIST(revenue ORDER BY date), LIST(yhat ORDER BY date)), 2) AS rmse,
     ANY_VALUE(model_name) AS model_name
 FROM cv_results_p1
 GROUP BY fold_id
@@ -230,7 +230,7 @@ SELECT
     'With Gap=2' AS scenario,
     fold_id,
     COUNT(*) AS n_predictions,
-    ROUND(ts_mae(LIST(y ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae
+    ROUND(ts_mae(LIST(revenue ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae
 FROM ts_cv_forecast_by('cv_folds_gap', store_id, date, revenue, 'AutoARIMA', MAP{})
 GROUP BY fold_id
 ORDER BY fold_id;
@@ -245,7 +245,7 @@ SELECT
     'Without Gap' AS scenario,
     fold_id,
     COUNT(*) AS n_predictions,
-    ROUND(ts_mae(LIST(y ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae
+    ROUND(ts_mae(LIST(revenue ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae
 FROM ts_cv_forecast_by('cv_folds_nogap', store_id, date, revenue, 'AutoARIMA', MAP{})
 GROUP BY fold_id
 ORDER BY fold_id;
@@ -502,7 +502,7 @@ SELECT * FROM ts_cv_folds_by('scenario_baseline', store_id, date, revenue, 2, 14
 SELECT
     fold_id,
     COUNT(*) AS n_predictions,
-    ROUND(ts_mae(LIST(y ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae,
+    ROUND(ts_mae(LIST(revenue ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae,
     ANY_VALUE(model_name) AS model_name
 FROM ts_cv_forecast_by(
     'cv_folds_baseline', store_id, date, revenue,
@@ -517,7 +517,7 @@ SELECT * FROM ts_cv_folds_by('scenario_whatif', store_id, date, revenue, 2, 14, 
 SELECT
     fold_id,
     COUNT(*) AS n_predictions,
-    ROUND(ts_mae(LIST(y ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae,
+    ROUND(ts_mae(LIST(revenue ORDER BY date), LIST(yhat ORDER BY date)), 2) AS mae,
     ANY_VALUE(model_name) AS model_name
 FROM ts_cv_forecast_by(
     'cv_folds_whatif', store_id, date, revenue,

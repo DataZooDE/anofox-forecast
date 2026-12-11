@@ -68,13 +68,13 @@ INSERT INTO cbt VALUES
 
 query I
 SELECT ABS(point - 30.0) < 1e-9 AND ABS(lower - 28.094999999999995) < 1e-9 AND ABS(upper - 31.905000000000005) < 1e-9
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'A' AND date_col = DATE '2024-02-01';
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'A' AND ds = DATE '2024-02-01';
 ----
 true
 
 query I
 SELECT ABS(conformity_score - 1.9050000000000056) < 1e-9 AND n_calibration = 20 AND method = 'symmetric'
-FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE group_col = 'A' LIMIT 1;
+FROM ts_conformal_by('cbt', g, ds, actual, forecast, point) WHERE g = 'A' LIMIT 1;
 ----
 true
 
@@ -95,8 +95,8 @@ symmetric (alias split
 
 query I
 SELECT COUNT(*) = 2 AND bool_and(
-    (group_col = 'A' AND ABS(conformity_score - 1.9050000000000056) < 1e-9) OR
-    (group_col = 'B' AND ABS(conformity_score - 19.05) < 1e-9)
+    (g = 'A' AND ABS(conformity_score - 1.9050000000000056) < 1e-9) OR
+    (g = 'B' AND ABS(conformity_score - 19.05) < 1e-9)
 )
 FROM ts_conformal_calibrate('cbt', g, actual, forecast);
 ----
@@ -127,7 +127,7 @@ SELECT COUNT(*) FROM ts_conformal_apply_by('cfut', g, ds, fc, 'cal_by_group');
 query I
 SELECT ABS(lower - 28.094999999999995) < 1e-9 AND ABS(upper - 31.905000000000005) < 1e-9
 FROM ts_conformal_apply_by('cfut', g, ds, fc, 'cal_by_group')
-WHERE group_col = 'A' AND date_col = DATE '2024-02-01';
+WHERE g = 'A' AND ds = DATE '2024-02-01';
 ----
 true
 
@@ -137,7 +137,7 @@ CREATE TABLE cfut_extra AS SELECT * FROM cfut UNION ALL SELECT 'C', DATE '2024-0
 query I
 SELECT point IS NOT NULL AND lower IS NULL AND upper IS NULL
 FROM ts_conformal_apply_by('cfut_extra', g, ds, fc, 'cal_by_group')
-WHERE group_col = 'C';
+WHERE g = 'C';
 ----
 true
 

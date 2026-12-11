@@ -459,7 +459,7 @@ WHERE is_changepoint = true;
 
 # Test via table function: The detected changepoint should be at the correct position
 query I
-SELECT EXTRACT(DAY FROM date_col - '2023-01-01'::TIMESTAMP)::INTEGER
+SELECT EXTRACT(DAY FROM ts - '2023-01-01'::TIMESTAMP)::INTEGER
 FROM ts_detect_changepoints('step_change_test', ts, val, MAP(['hazard_lambda'], ['10.0']))
 WHERE is_changepoint = true;
 ----
@@ -502,10 +502,10 @@ true
 
 # First changepoint should be around index 10
 query I
-SELECT EXTRACT(DAY FROM date_col - '2023-01-01'::TIMESTAMP)::INTEGER BETWEEN 9 AND 11
+SELECT EXTRACT(DAY FROM ts - '2023-01-01'::TIMESTAMP)::INTEGER BETWEEN 9 AND 11
 FROM ts_detect_changepoints('multi_step_test', ts, val, MAP(['hazard_lambda'], ['10.0']))
 WHERE is_changepoint = true
-ORDER BY date_col
+ORDER BY ts
 LIMIT 1;
 ----
 true

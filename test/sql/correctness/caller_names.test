@@ -1,0 +1,240 @@
+# name: test/sql/correctness/caller_names.test
+# description: #334 / #331 / #332 -- outputs keep the caller's group, date and target
+#   column names and the input date type; ts_fill_nulls_*_by fill the value column in
+#   place. Input sales(store, day DATE, units) uses no contract name (id/ds/y).
+# group: [sql]
+
+require anofox_forecast
+
+require json
+
+statement ok
+CREATE TABLE sales AS SELECT 'S'||s AS store, DATE '2025-01-01'+i::INT AS day,
+  50+10*s+0.1*i+8*sin(2*pi()*i/7)+((i*7+s*13)%11-5)*0.8 AS units,
+  (i%10<2)::DOUBLE AS promo
+FROM range(60) t(i), range(1,3) u(s);
+
+statement ok
+CREATE TABLE sales_fut AS SELECT 'S'||s AS store, DATE '2025-01-01'+(60+i)::INT AS day, (i%10<2)::DOUBLE AS promo FROM range(7) t(i), range(1,3) u(s);
+
+statement ok
+CREATE TABLE folds AS SELECT * FROM ts_cv_folds_by('sales', store, day, units, 2, 7, MAP{});
+
+statement ok
+CREATE TABLE bt AS SELECT * FROM ts_cv_forecast_by('folds', store, day, units, 'Naive', MAP{});
+
+statement ok
+CREATE TABLE fc AS SELECT * FROM ts_forecast_by('sales', store, day, units, 'Naive', 7, '1d');
+
+statement ok
+CREATE TABLE cal AS SELECT * FROM ts_conformal_calibrate('bt', store, units, yhat);
+
+# forecast_by
+query T
+SELECT string_agg(column_name||':'||column_type, ',') FROM (DESCRIBE SELECT * FROM ts_forecast_by('sales', store, day, units, 'Naive', 3, '1d'));
+----
+store:VARCHAR,forecast_step:INTEGER,day:DATE,yhat:DOUBLE,yhat_lower:DOUBLE,yhat_upper:DOUBLE,model_name:VARCHAR,level:DOUBLE
+
+# ensemble_by
+query T
+SELECT string_agg(column_name||':'||column_type, ',') FROM (DESCRIBE SELECT * FROM ts_forecast_ensemble_by('sales', store, day, units, ['Naive', 'SES'], 3, '1d'));
+----
+store:VARCHAR,forecast_step:INTEGER,day:DATE,yhat:DOUBLE,yhat_lower:DOUBLE,yhat_upper:DOUBLE,model_name:VARCHAR,level:DOUBLE
+
+# explain_long_by
+query T
+SELECT string_agg(column_name||':'||column_type, ',') FROM (DESCRIBE SELECT * FROM ts_forecast_explain_long_by('sales', store, day, units, 'ETS', 3, '1d', params := MAP{'model': 'AAN'}));
+----
+store:VARCHAR,forecast_step:INTEGER,day:DATE,component:VARCHAR,value:DOUBLE
+
+# exog_by
+query T
+SELECT string_agg(column_name||':'||column_type, ',') FROM (DESCRIBE SELECT * FROM ts_forecast_exog_by('sales', store, day, units, ['promo'], 'sales_fut', day, ['promo'], '1d', 'AutoETS', 7, MAP{}));
+----
+store:VARCHAR,forecast_step:INTEGER,day:DATE,yhat:DOUBLE,yhat_lower:DOUBLE,yhat_upper:DOUBLE,model_name:VARCHAR,level:DOUBLE
+
+# fitted_by
+query T
+SELECT string_agg(column_name||':'||column_type, ',') FROM (DESCRIBE SELECT * FROM ts_forecast_fitted_by('sales', store, day, units, 'Naive'));
+----
+store:VARCHAR,day:DATE,units:DOUBLE,fitted:DOUBLE,residual:DOUBLE,model_name:VARCHAR
+
+# cv_forecast_by
+query T
+SELECT string_agg(column_name||':'||column_type, ',') FROM (DESCRIBE SELECT * FROM bt);
+----
+fold_id:BIGINT,store:VARCHAR,day:DATE,units:DOUBLE,split:VARCHAR,yhat:DOUBLE,yhat_lower:DOUBLE,yhat_upper:DOUBLE,model_name:VARCHAR,level:DOUBLE
+
+# cv_split_index_by
+query T
+SELECT string_agg(column_name||':'||column_type, ',') FROM (DESCRIBE SELECT * FROM ts_cv_split_index_by('sales', store, day, [DATE '2025-02-10'], 5, '1d', MAP{}));
+----
+store:VARCHAR,day:DATE,fold_id:BIGINT,split:VARCHAR
+
+# fill_unknown_by
+query T
+SELECT string_agg(column_name||':'||column_type, ',') FROM (DESCRIBE SELECT * FROM ts_fill_unknown_by('sales', store, day, promo, DATE '2025-02-15', MAP{}));
+----
+store:VARCHAR,day:DATE,promo:DOUBLE
+
+# validate_timestamps_by
+query T
+SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_validate_timestamps_by('sales', store, day, [DATE '2025-01-05']));
+----
+store,is_valid,n_expected,n_found,n_missing,missing_timestamps
+
+# data_quality
+query T
+SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_data_quality('sales', store, day, units, 14, '1d'));
+----
+store,structural_score,temporal_score,magnitude_score,behavioral_score,overall_score,n_gaps,n_gap_runs,n_missing,is_constant,is_short
+
+# data_quality_by
+query T
+SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_data_quality_by('sales', store, day, units, 14, '1d'));
+----
+store,structural_score,temporal_score,magnitude_score,behavioral_score,overall_score,n_gaps,n_gap_runs,n_missing,is_constant,is_short
+
+# diff_by
+query T
+SELECT string_agg(column_name||':'||column_type, ',') FROM (DESCRIBE SELECT * FROM ts_diff_by('sales', store, day, units, 1));
+----
+store:VARCHAR,day:DATE,units:DOUBLE
+
+# conformal_by
+query T
+SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_conformal_by('bt', store, day, units, yhat, yhat));
+----
+store,day,point,lower,upper,coverage,nominal_level,conformity_score,n_calibration,calibration_insufficient,method,yhat,yhat_lower,yhat_upper,level
+
+# conformal_calibrate
+query T
+SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM cal);
+----
+store,method,conformity_score,coverage,nominal_level,n_calibration,calibration_insufficient
+
+# conformal_apply_by
+query T
+SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_conformal_apply_by('fc', store, day, yhat, 'cal'));
+----
+store,day,point,lower,upper,method,conformity_score,yhat,yhat_lower,yhat_upper,level
+
+# interval_width_by
+query T
+SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_interval_width_by('fc', store, day, yhat_lower, yhat_upper));
+----
+store,mean_width,n_intervals
+
+# detect_changepoints
+query T
+SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_detect_changepoints('sales', day, units, MAP{}));
+----
+day,units,is_changepoint,changepoint_probability
+
+# A backtest joins back to its source on the caller's names, no renames (#334).
+query II
+SELECT count(*) = (SELECT count(*) FROM bt), bool_and(bt.units = s.units)
+FROM bt JOIN sales s USING (store, day);
+----
+true	true
+
+# A forecast and its backtest share the date column name.
+query I
+SELECT count(*) FROM (SELECT store, day FROM fc UNION ALL SELECT store, day FROM bt);
+----
+42
+
+# The empty naming branch adds no rows.
+query II
+SELECT (SELECT count(*) FROM ts_diff_by('sales', store, day, units, 1)), (SELECT count(*) FROM ts_forecast_by('sales', store, day, units, 'Naive', 3, '1d'));
+----
+120	6
+
+# ts_diff_by values are unchanged: first difference, NULL in each series' first row.
+query II
+SELECT count(*) FILTER (WHERE d.units IS NULL),
+       bool_and(abs(d.units - (s.units - lag_u)) < 1e-9) FILTER (WHERE d.units IS NOT NULL)
+FROM ts_diff_by('sales', store, day, units, 1) d
+JOIN (SELECT store, day, units, lag(units) OVER (PARTITION BY store ORDER BY day) AS lag_u FROM sales) s USING (store, day);
+----
+2	true
+
+# ts_fill_unknown_by keeps the input date type (#331).
+query T
+SELECT DISTINCT typeof(day) FROM ts_fill_unknown_by('sales', store, day, promo, DATE '2025-02-15', MAP{});
+----
+DATE
+
+# ---------------------------------------------------------------------------
+# #332: ts_fill_nulls_*_by fill the value column itself, in place
+# ---------------------------------------------------------------------------
+statement ok
+CREATE TABLE gappy AS SELECT * FROM (VALUES
+  ('A', DATE '2025-01-01', 1.0::DOUBLE, 7, 'x'),
+  ('A', DATE '2025-01-02', NULL,        NULL, 'x'),
+  ('A', DATE '2025-01-03', 'NaN'::DOUBLE, 9, 'x'),
+  ('A', DATE '2025-01-04', 4.0,         NULL, 'x'),
+  ('B', DATE '2025-01-01', NULL,        2, NULL),
+  ('B', DATE '2025-01-02', 6.0,         4, NULL)) t(store, day, v, n, tag);
+
+# Same columns, same order, same types; no filled_value column.
+query T
+SELECT string_agg(column_name || ':' || column_type, ',') FROM (DESCRIBE SELECT * FROM ts_fill_nulls_const_by('gappy', store, day, v, 0.0));
+----
+store:VARCHAR,day:DATE,v:DOUBLE,n:INTEGER,tag:VARCHAR
+
+query T
+SELECT string_agg(column_name || ':' || column_type, ',') FROM (DESCRIBE SELECT * FROM ts_fill_nulls_mean_by('gappy', store, day, v));
+----
+store:VARCHAR,day:DATE,v:DOUBLE,n:INTEGER,tag:VARCHAR
+
+# Only the value column is filled; NULLs in other columns stay.
+query IIII
+SELECT store, day, v, n FROM ts_fill_nulls_const_by('gappy', store, day, v, 0.0);
+----
+A	2025-01-01	1.0	7
+A	2025-01-02	0.0	NULL
+A	2025-01-03	nan	9
+A	2025-01-04	4.0	NULL
+B	2025-01-01	0.0	2
+B	2025-01-02	6.0	4
+
+query III
+SELECT store, day, v FROM ts_fill_nulls_forward_by('gappy', store, day, v);
+----
+A	2025-01-01	1.0
+A	2025-01-02	1.0
+A	2025-01-03	nan
+A	2025-01-04	4.0
+B	2025-01-01	NULL
+B	2025-01-02	6.0
+
+query III
+SELECT store, day, v FROM ts_fill_nulls_backward_by('gappy', store, day, v);
+----
+A	2025-01-01	1.0
+A	2025-01-02	nan
+A	2025-01-03	nan
+A	2025-01-04	4.0
+B	2025-01-01	6.0
+B	2025-01-02	6.0
+
+# The mean fill also fills NaN (Rust fill_nulls_mean treats NaN as missing).
+query III
+SELECT store, day, v FROM ts_fill_nulls_mean_by('gappy', store, day, v);
+----
+A	2025-01-01	1.0
+A	2025-01-02	2.5
+A	2025-01-03	2.5
+A	2025-01-04	4.0
+B	2025-01-01	6.0
+B	2025-01-02	6.0
+
+# An INTEGER value column keeps its type; the fill value is cast to it.
+query II
+SELECT n, typeof(n) FROM ts_fill_nulls_forward_by('gappy', store, day, n) WHERE store = 'A' ORDER BY day;
+----
+7	INTEGER
+7	INTEGER
+9	INTEGER
+9	INTEGER

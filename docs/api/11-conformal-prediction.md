@@ -127,7 +127,7 @@ SELECT * FROM ts_conformal_calibrate(
 );
 
 -- Step 2: Apply to any forecast table -- `calibration` is a TABLE name, matched
--- per group (falling back to a pooled row with group_col IS NULL, if present)
+-- per group (falling back to a pooled row with a NULL key, if present)
 SELECT * FROM ts_conformal_apply_by(
     'future_forecasts',
     product_id,
@@ -194,7 +194,7 @@ SELECT * FROM ts_conformal_calibrate(
 -- Run daily: apply to new forecasts. Name the columns you store: later releases
 -- may append output columns (yhat/yhat_lower/yhat_upper/level came in #280).
 INSERT INTO forecast_with_intervals
-SELECT group_col, date_col, point, lower, upper, method, conformity_score
+SELECT product_id, date, point, lower, upper, method, conformity_score
 FROM ts_conformal_apply_by(
     'todays_forecasts',
     product_id,
@@ -314,10 +314,10 @@ SELECT * FROM ts_cv_forecast_by(
     'AutoETS', MAP{'seasonal_period': '7'}
 );
 
--- Step 2: Calibrate conformity score per product (actual is 'y', forecast is 'yhat')
+-- Step 2: Calibrate conformity score per product (actual is 'value', forecast is 'yhat')
 CREATE OR REPLACE TABLE calibration AS
 SELECT * FROM ts_conformal_calibrate(
-    'backtest', product_id, y, yhat, params := {'alpha': 0.1}
+    'backtest', product_id, value, yhat, params := {'alpha': 0.1}
 );
 
 -- Step 3: Generate future forecasts
@@ -328,11 +328,11 @@ SELECT * FROM ts_forecast_by(
 );
 
 -- Step 4: Apply conformal intervals (matched per product_id against `calibration`;
--- ts_forecast_by's output date/forecast columns are 'ds'/'yhat')
+-- ts_forecast_by keeps the date column's name, 'date'; the forecast is 'yhat')
 SELECT * FROM ts_conformal_apply_by(
     'future',
     product_id,
-    ds,
+    date,
     yhat,
     'calibration'
 );
@@ -375,11 +375,12 @@ STRUCT literal casts implicitly — malformed values error instead of silently d
 | `alpha` | DOUBLE | `0.1` | Miscoverage rate (0.1 = 90% coverage, 0.05 = 95%) |
 | `method` | VARCHAR | `'symmetric'` | `'symmetric'` (alias `'split'`), `'asymmetric'`, or `'adaptive'` (requires `difficulty_col`) |
 
-**Returns:** `group_col`, `date_col`, `point`, `lower`, `upper`, `coverage` (empirical),
+**Returns:** `<group_col>`, `<date_col>` (the caller's names and types, since #334; before,
+literally `group_col` and `date_col`), `point`, `lower`, `upper`, `coverage` (empirical),
 `nominal_level`, `conformity_score`, `n_calibration`, `calibration_insufficient`, `method`,
 then (appended in #280) `yhat`, `yhat_lower`, `yhat_upper` (the same values as `point`,
 `lower`, `upper`, under the forecast names) and `level` (= `nominal_level`, `1 - alpha`) —
-**one row per `(group_col, date_col)`**. The existing columns are unchanged.
+**one row per group and date**.
 
 **Examples:**
 ```sql
@@ -438,12 +439,12 @@ ts_conformal_calibrate(backtest_results, group_col, actual_col, forecast_col,
 |-----|------|---------|-------------|
 | `alpha` | DOUBLE | `0.1` | Miscoverage rate (0.1 = 90% coverage) |
 | `method` | VARCHAR | `'symmetric'` | `'symmetric'` (alias `'split'`) or `'adaptive'`; `'asymmetric'` errors — two margins can't collapse into one `conformity_score`, use `ts_conformal_by` instead |
-| `pooled` | BOOLEAN | `false` | `false`: one row per `group_col` value. `true`: pool every row into ONE row with `group_col = NULL` |
+| `pooled` | BOOLEAN | `false` | `false`: one row per group. `true`: pool every row into ONE row with a `NULL` key |
 
 **Returns:**
 | Column | Type | Description |
 |--------|------|-------------|
-| `group_col` | VARCHAR | Group identifier, or `NULL` when `pooled := true` |
+| *(group_col)* | (input type) | Group identifier under the caller's column name (since #334), or `NULL` when `pooled := true` |
 | `method` | VARCHAR | The calibrated method (`'symmetric'` / `'adaptive'`) |
 | `conformity_score` | DOUBLE | Calibrated score for interval construction; `NULL` when insufficient |
 | `coverage` | DOUBLE | **Empirical** coverage on the calibration residuals; `NULL` when insufficient |
@@ -491,28 +492,29 @@ ts_conformal_apply_by(forecast_results, group_col, date_col, forecast_col, calib
 | `group_col` | COLUMN | Yes | Series identifier column |
 | `date_col` | COLUMN | Yes | Date/step column; orders output rows |
 | `forecast_col` | COLUMN | Yes | Point forecast column |
-| `calibration` | VARCHAR | Yes | **Name of a table** holding `ts_conformal_calibrate`'s output columns (`group_col`, `method`, `conformity_score`, ...) |
+| `calibration` | VARCHAR | Yes | **Name of a table** holding `ts_conformal_calibrate`'s output columns: the group key **first** (any name), then `method`, `conformity_score`, ... |
 | `difficulty_col` | COLUMN | No | Per-row prediction difficulty for `method := 'adaptive'` |
 
-Each forecast group is matched to the calibration row whose `group_col` equals it, if one
-exists; otherwise to the pooled row (`group_col IS NULL`), if one exists; otherwise its
-bounds come back `NULL`. **A literal score is applied by wrapping it in a one-row table**
-with `group_col = NULL`:
+The calibration table's first column is its key, read by position, so its name does not
+matter. Each forecast group is matched to the calibration row whose key equals it, if one
+exists; otherwise to the pooled row (key `NULL`), if one exists; otherwise its bounds come
+back `NULL`. **A literal score is applied by wrapping it in a one-row table** with a `NULL`
+key:
 
 ```sql
 CREATE TABLE literal_calibration AS
-SELECT NULL::VARCHAR AS group_col, 'symmetric' AS method, 15.0 AS conformity_score;
+SELECT NULL::VARCHAR AS product_id, 'symmetric' AS method, 15.0 AS conformity_score;
 
 SELECT * FROM ts_conformal_apply_by(
     'future_forecasts', product_id, date, forecast, 'literal_calibration'
 );
 ```
 
-**Returns:** `group_col`, `date_col`, `point`, `lower`, `upper`, `method`,
-`conformity_score`, then (appended in #280) `yhat`, `yhat_lower`, `yhat_upper` (= `point`,
+**Returns:** `<group_col>`, `<date_col>` (the caller's names and types, since #334), `point`,
+`lower`, `upper`, `method`, `conformity_score`, then (appended in #280) `yhat`, `yhat_lower`, `yhat_upper` (= `point`,
 `lower`, `upper`) and `level` (the matched calibration row's `nominal_level`; `NULL` when the
 calibration table has no `nominal_level` column, e.g. a hand-built one) — **one row per
-`(group_col, date_col)`**.
+group and date**.
 
 **Example:**
 ```sql
@@ -543,7 +545,7 @@ independently-sorted lists.
 ts_interval_width_by(results, group_col, date_col, lower_col, upper_col)
 ```
 
-**Returns:** `group_col`, `mean_width`, `n_intervals`
+**Returns:** `<group_col>` (the caller's name, since #334), `mean_width`, `n_intervals`
 
 **Example:**
 ```sql
@@ -1083,7 +1085,7 @@ SELECT * FROM ts_forecast_by('ae_series', id, ds, y, 'AutoEnsemble', 5, '1d');
 
 -- Step 5: Apply each series' own conformal interval
 SELECT * FROM ts_conformal_apply_by('ae_fcst', id, ds, yhat, 'ae_calib')
-ORDER BY group_col, date_col;
+ORDER BY id, ds;
 -- Verification: lower <= point <= upper for all steps (bad_rows must be 0)
 ```
 
@@ -1134,7 +1136,7 @@ SELECT * FROM ts_forecast_ensemble_by(
 );
 
 SELECT * FROM ts_conformal_apply_by('exp_fcst', id, ds, yhat, 'exp_calib')
-ORDER BY group_col, date_col;
+ORDER BY id, ds;
 -- Verification: lower <= point <= upper for all steps (bad_rows must be 0)
 ```
 

@@ -216,9 +216,9 @@ SELECT * FROM ts_conformal_by('retail_backtest', store_id, date, actual_demand, 
 -- SECTION 5: Using ts_conformal_apply_by with a Calibration Table
 -- ============================================================================
 -- Phase 16 (D-14): ts_conformal_apply_by now takes a calibration TABLE (the
--- shape ts_conformal_calibrate returns: group_col, method, conformity_score)
--- instead of a bare DOUBLE score. A literal score is applied through a
--- one-row table with group_col = NULL (the "pooled" convention); per-group
+-- shape ts_conformal_calibrate returns: the group key first, then method and
+-- conformity_score) instead of a bare DOUBLE score. A literal score is applied
+-- through a one-row table whose key is NULL (the "pooled" convention); per-group
 -- calibration flows straight from ts_conformal_calibrate.
 
 .print ''
@@ -239,11 +239,11 @@ FROM (
 ) AS t(product_id, period, point_forecast);
 
 -- 5.1: Apply a known literal conformity score (e.g. from an external
--- calibration) to every series, via a one-row group_col = NULL table
+-- calibration) to every series, via a one-row table with a NULL key
 .print 'Section 5.1: Applying a literal conformity score of 15.0 to all series'
 
 CREATE OR REPLACE TABLE literal_calibration AS
-SELECT NULL::VARCHAR AS group_col, 'symmetric' AS method, 15.0 AS conformity_score;
+SELECT NULL::VARCHAR AS product_id, 'symmetric' AS method, 15.0 AS conformity_score;
 
 SELECT * FROM ts_conformal_apply_by('future_forecasts', product_id, period, point_forecast, 'literal_calibration');
 
@@ -256,7 +256,7 @@ CREATE OR REPLACE TABLE per_series_calibration AS
 SELECT * FROM ts_conformal_calibrate('backtest_with_forecasts', product_id, actual, forecast);
 
 .print 'Calibration profile per series:'
-SELECT * FROM per_series_calibration ORDER BY group_col;
+SELECT * FROM per_series_calibration ORDER BY product_id;
 
 SELECT * FROM ts_conformal_apply_by('future_forecasts', product_id, period, point_forecast, 'per_series_calibration');
 
@@ -278,7 +278,7 @@ WITH conformal_results AS (
     SELECT * FROM ts_conformal_by('backtest_with_forecasts', product_id, period, actual, forecast, point_forecast, MAP{})
 )
 SELECT
-    group_col AS product,
+    product_id AS product,
     ROUND(MAX(conformity_score), 2) AS score,
     ROUND(AVG(upper) - AVG(lower), 2) AS avg_interval_width,
     CASE
@@ -287,12 +287,8 @@ SELECT
         ELSE 'Wide (high uncertainty)'
     END AS uncertainty_level
 FROM conformal_results
-GROUP BY group_col
+GROUP BY product_id
 ORDER BY score;
-
--- ============================================================================
--- Note: ts_conformal_by returns group_col, not id
--- ============================================================================
 
 -- ============================================================================
 -- SECTION 7: Adaptive Conformal Prediction (Phase 16 D-08)

@@ -72,7 +72,7 @@ params := MAP{'kalman_model': 'local_linear_trend'}
 |--------|------|-------------|
 | `group_col` | ANY | Series identifier |
 | `forecast_step` | INTEGER | Steps ahead of the last observation, `1` to `horizon` |
-| `ds` | (same type as input) | Forecast timestamp, always named `ds` whatever the input date column is called (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
+| `<date_col>` | (same type as input) | Forecast timestamp, under the caller's date column name (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
 | `yhat` | DOUBLE | Point forecast (h-step ahead) |
 | `yhat_lower` | DOUBLE | Lower prediction interval |
 | `yhat_upper` | DOUBLE | Upper prediction interval |

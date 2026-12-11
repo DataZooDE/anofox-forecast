@@ -99,7 +99,7 @@ FROM range(3) t(i), (VALUES ('A'), ('B')) v(g);
 query I
 SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_conformal_by('pc_bt', g, ds, actual, forecast, point, params := {'alpha': 0.1}));
 ----
-group_col,date_col,point,lower,upper,coverage,nominal_level,conformity_score,n_calibration,calibration_insufficient,method,yhat,yhat_lower,yhat_upper,level
+g,ds,point,lower,upper,coverage,nominal_level,conformity_score,n_calibration,calibration_insufficient,method,yhat,yhat_lower,yhat_upper,level
 
 query IIII
 SELECT count(*), bool_and(yhat = point AND yhat_lower = lower AND yhat_upper = upper),
@@ -122,7 +122,7 @@ FROM ts_conformal_apply_by('pc_fc', g, ds, fc, 'pc_cal');
 
 # A hand-built calibration table without nominal_level still works; level is NULL.
 statement ok
-CREATE TABLE pc_cal_min AS SELECT group_col, method, conformity_score FROM pc_cal;
+CREATE TABLE pc_cal_min AS SELECT g, method, conformity_score FROM pc_cal;
 
 query III
 SELECT count(*), count(level), bool_and(yhat_lower = lower)

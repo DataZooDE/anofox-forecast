@@ -10,6 +10,38 @@ use the semver numbering this project started with.
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **Outputs keep the caller's column names (#334, epic #340).** With input
+  `sales(store, day, units)`, every function now returns `store`, `day` and `units` where it
+  returns the key, the date or the target, so a forecast and its own backtest share their
+  columns. Changed:
+
+  | Function | Was | Now |
+  |---|---|---|
+  | `ts_forecast_by`, `ts_forecast_ensemble_by`, `ts_forecast_explain_long_by` | `ds` | caller's date |
+  | `ts_forecast_exog_by` | `id`, `date`, `ds` (both `TIMESTAMP`) | caller's key and date (input type); the duplicate `ds` is gone |
+  | `ts_cv_forecast_by`, `ts_forecast_fitted_by` | `y` | caller's target |
+  | `ts_conformal_by`, `ts_conformal_apply_by` | `group_col`, `date_col` | caller's key and date |
+  | `ts_conformal_calibrate`, `ts_interval_width_by`, `ts_validate_timestamps_by` | `group_col` | caller's key |
+  | `ts_cv_split_index_by`, `ts_fill_unknown_by` | `group_col`, `date_col` (`TIMESTAMP`), `value_col` | caller's names, input date type |
+  | `ts_data_quality`, `ts_data_quality_by` | `unique_id` | caller's key |
+  | `ts_diff_by` | `diff_value` | caller's value column |
+  | `ts_detect_changepoints` | `date_col`, `value_col` | caller's date and value |
+
+  `ts_conformal_apply_by` reads the calibration table's key by position (its first column),
+  so calibration tables from earlier releases (key named `group_col`) and hand-built ones
+  still work.
+- **Dates keep the input type (#331).** `ts_forecast_exog_by`, `ts_fill_unknown_by` and
+  `ts_cv_split_index_by` returned a `DATE` input as `TIMESTAMP`; they return the input type,
+  like every other function.
+- **`ts_fill_nulls_const_by`, `_forward_by`, `_backward_by`, `_mean_by` fill the value
+  column itself (#332).** The value column used to keep its `NULL`s, with the filled series
+  in an extra `filled_value` column, so `SELECT *` passed the `NULL`s on to the forecast.
+  Now the value column is filled in place (same name, position and type) and
+  `filled_value` is gone; other columns pass through unchanged. An integer value column stays
+  integer (a mean fill is rounded).
+
 ### Added
 
 - **Expressions as the group column (`store || '-' || region`).** Every `_by` macro

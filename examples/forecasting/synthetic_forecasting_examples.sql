@@ -60,13 +60,13 @@ SELECT product_id, COUNT(*) AS n_rows FROM multi_series GROUP BY product_id ORDE
 .print ''
 .print 'Section 1.1: Forecast with ETS (7 periods, all products):'
 SELECT * FROM ts_forecast_by('multi_series', product_id, date, quantity, 'ETS', 7, '1d', MAP{})
-ORDER BY product_id, ds;
+ORDER BY product_id, date;
 
 -- 1.2: Forecast with AutoETS (automatic model selection)
 .print ''
 .print 'Section 1.2: Forecast with AutoETS (automatic selection):'
 SELECT * FROM ts_forecast_by('multi_series', product_id, date, quantity, 'AutoETS', 7, '1d', MAP{})
-ORDER BY product_id, ds;
+ORDER BY product_id, date;
 
 -- ============================================================================
 -- SECTION 2: Model Comparison
