@@ -1,8 +1,8 @@
 # name: test/sql/correctness/expression_group_col.test
 # description: every _by macro accepts an expression as its group column and returns the
 #   same rows as with that key materialised as a column (the expression is evaluated once,
-#   in the source's scope). ts_cv_hydrate_by is left out: it evaluates the key on two
-#   tables, and a folds table never holds the expression's input columns.
+#   in the source's scope). ts_cv_hydrate_by reads its folds by position and evaluates
+#   the expression on the source only, so folds built with the same expression work.
 # group: [sql]
 
 require anofox_forecast
@@ -423,5 +423,18 @@ true	0
 # ts_validate_timestamps_summary_by
 query II
 SELECT (SELECT count(*) FROM ts_validate_timestamps_summary_by('d', store || '-' || region, day, [DATE '2025-01-05', DATE '2025-12-31'])) = (SELECT count(*) FROM (SELECT * FROM ts_validate_timestamps_summary_by('dk', series, day, [DATE '2025-01-05', DATE '2025-12-31']))), count(*) FROM (SELECT * FROM ts_validate_timestamps_summary_by('d', store || '-' || region, day, [DATE '2025-01-05', DATE '2025-12-31']) EXCEPT ALL SELECT * FROM ts_validate_timestamps_summary_by('dk', series, day, [DATE '2025-01-05', DATE '2025-12-31']));
+----
+true	0
+
+# ts_cv_hydrate_by: folds built with the same expression; the expression is evaluated on
+# the source only (the folds are read by position)
+statement ok
+CREATE TABLE hy_fe AS SELECT * FROM ts_cv_folds_by('d', store || '-' || region, day, units, 2, 7, MAP{});
+
+statement ok
+CREATE TABLE hy_fk AS SELECT * FROM ts_cv_folds_by('dk', series, day, units, 2, 7, MAP{});
+
+query II
+SELECT (SELECT count(*) FROM ts_cv_hydrate_by('hy_fe', 'd', store || '-' || region, day, ['promo'])) = (SELECT count(*) FROM ts_cv_hydrate_by('hy_fk', 'dk', series, day, ['promo'])), count(*) FROM (SELECT * FROM ts_cv_hydrate_by('hy_fe', 'd', store || '-' || region, day, ['promo']) EXCEPT ALL SELECT * FROM ts_cv_hydrate_by('hy_fk', 'dk', series, day, ['promo']));
 ----
 true	0

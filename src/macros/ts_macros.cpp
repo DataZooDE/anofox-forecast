@@ -2024,10 +2024,13 @@ SELECT * FROM _ts_cv_folds_native(
     {"ts_cv_hydrate_by", {"cv_folds", "source", "group_col", "date_col", "unknown_features", nullptr}, {{"params", "MAP{}"}, {nullptr, nullptr}},
 R"(
 -- CV folds with join keys
+-- The folds are read by position (group, date, target, fold_id, split -- the layout
+-- _ts_cv_hydrate_native requires), so a group_col expression is evaluated only on the
+-- source, whose columns it names; the folds hold its result in column 1.
 WITH cv AS (
     SELECT *,
-        group_col AS __cv_grp,
-        date_trunc('second', date_col::TIMESTAMP) AS __cv_dt
+        #1 AS __cv_grp,
+        date_trunc('second', #2::TIMESTAMP) AS __cv_dt
     FROM query_table(cv_folds::VARCHAR)
 ),
 -- Source data with join keys (deduplicated to avoid row multiplication)
