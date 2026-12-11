@@ -153,34 +153,10 @@ JOIN sales_with_features f ON h.store_id = f.store_id AND h.date = f.date;
 
 -- Step 4: Run OLS fit-predict with multiple features
 CREATE OR REPLACE TABLE ols_predictions_p2 AS
-WITH
-reg_input_numbered AS (
-    SELECT
-        ROW_NUMBER() OVER (PARTITION BY fold_id ORDER BY store_id, date) AS row_in_fold,
-        *
-    FROM reg_input_p2
-),
-ols_raw AS (
-    SELECT
-        ROW_NUMBER() OVER (PARTITION BY group_id ORDER BY group_id) AS row_in_fold,
-        group_id AS fold_id,
-        yhat AS forecast
-    FROM ols_fit_predict_by(
-        'reg_input_p2',
-        fold_id,
-        masked_target,
-        [temperature, is_holiday, promotion_active]
-    )
-)
-SELECT
-    ri.fold_id,
-    ri.store_id,
-    ri.date,
-    ols.forecast,
-    ri.revenue AS actual
-FROM ols_raw ols
-JOIN reg_input_numbered ri ON ols.fold_id = ri.fold_id AND ols.row_in_fold = ri.row_in_fold
-WHERE ri.split = 'test';
+-- ols_fit_predict_by passes the source columns through, so the prediction stays on its row
+SELECT fold_id, store_id, date, yhat AS forecast, revenue AS actual
+FROM ols_fit_predict_by('reg_input_p2', fold_id, masked_target, [temperature, is_holiday, promotion_active])
+WHERE split = 'test';
 
 -- Calculate metrics using *_by table macros
 -- (Phase 18, 18-02: ported from the removed extra-group-argument form --
@@ -368,31 +344,10 @@ JOIN sales_features f ON h.store_id = f.store_id AND h.date = f.date;
 -- Step 4: Run OLS regression
 -- (Requires anofox_statistics - already loaded from Pattern 2)
 CREATE OR REPLACE TABLE ols_predictions_p5 AS
-WITH
-reg_input_numbered AS (
-    SELECT
-        ROW_NUMBER() OVER (PARTITION BY fold_id ORDER BY store_id, date) AS row_in_fold,
-        *
-    FROM reg_input_p5
-),
-ols_raw AS (
-    SELECT
-        ROW_NUMBER() OVER (PARTITION BY group_id ORDER BY group_id) AS row_in_fold,
-        group_id AS fold_id,
-        yhat AS forecast
-    FROM ols_fit_predict_by(
-        'reg_input_p5', fold_id, masked_target, [is_holiday, footfall_filled]
-    )
-)
-SELECT
-    ri.fold_id,
-    ri.store_id,
-    ri.date,
-    ols.forecast,
-    ri.revenue AS actual
-FROM ols_raw ols
-JOIN reg_input_numbered ri ON ols.fold_id = ri.fold_id AND ols.row_in_fold = ri.row_in_fold
-WHERE ri.split = 'test';
+-- ols_fit_predict_by passes the source columns through, so the prediction stays on its row
+SELECT fold_id, store_id, date, yhat AS forecast, revenue AS actual
+FROM ols_fit_predict_by('reg_input_p5', fold_id, masked_target, [is_holiday, footfall_filled])
+WHERE split = 'test';
 
 -- Calculate metrics using *_by table macros
 -- (Phase 18, 18-02: ported from the removed extra-group-argument form --
@@ -533,7 +488,7 @@ ORDER BY fold_id;
 CREATE OR REPLACE TABLE cv_baseline AS
 SELECT * FROM ts_cv_split_by(
     'scenario_baseline', store_id, date, revenue,
-    ['2024-02-15']::DATE[], 14, '1d', MAP{}
+    ['2024-02-15']::DATE[], 14, MAP{}
 );
 
 CREATE OR REPLACE TABLE baseline_hydrated AS
@@ -543,13 +498,13 @@ SELECT
     s.is_holiday,
     s.has_promo
 FROM cv_baseline c
-JOIN scenario_baseline s ON c.group_col = s.store_id AND c.date_col = s.date;
+JOIN scenario_baseline s ON c.store_id = s.store_id AND c.date = s.date;
 
 -- Prepare what-if for OLS
 CREATE OR REPLACE TABLE cv_whatif AS
 SELECT * FROM ts_cv_split_by(
     'scenario_whatif', store_id, date, revenue,
-    ['2024-02-15']::DATE[], 14, '1d', MAP{}
+    ['2024-02-15']::DATE[], 14, MAP{}
 );
 
 CREATE OR REPLACE TABLE whatif_hydrated AS
@@ -559,33 +514,33 @@ SELECT
     s.is_holiday,
     s.has_promo
 FROM cv_whatif c
-JOIN scenario_whatif s ON c.group_col = s.store_id AND c.date_col = s.date;
+JOIN scenario_whatif s ON c.store_id = s.store_id AND c.date = s.date;
 
 -- Run OLS on each scenario using ts_prepare_regression_input
 CREATE OR REPLACE TABLE baseline_reg AS
 SELECT
     h.fold_id,
-    h.group_col,
-    h.date_col,
-    h.target_col,
+    h.store_id,
+    h.date,
+    h.revenue,
     h.temperature,
     h.is_holiday,
     h.has_promo,
     h.split,
-    CASE WHEN h.split = 'test' THEN NULL ELSE h.target_col END AS masked_target
+    CASE WHEN h.split = 'test' THEN NULL ELSE h.revenue END AS masked_target
 FROM baseline_hydrated h;
 
 CREATE OR REPLACE TABLE whatif_reg AS
 SELECT
     h.fold_id,
-    h.group_col,
-    h.date_col,
-    h.target_col,
+    h.store_id,
+    h.date,
+    h.revenue,
     h.temperature,
     h.is_holiday,
     h.has_promo,
     h.split,
-    CASE WHEN h.split = 'test' THEN NULL ELSE h.target_col END AS masked_target
+    CASE WHEN h.split = 'test' THEN NULL ELSE h.revenue END AS masked_target
 FROM whatif_hydrated h;
 
 -- Get OLS predictions for test rows only
@@ -593,11 +548,11 @@ FROM whatif_hydrated h;
 SELECT 'OLS Scenario Comparison:' AS step;
 WITH
 baseline_ols AS (
-    SELECT group_id AS fold_id, yhat, is_training, y
+    SELECT fold_id, yhat, is_training, masked_target
     FROM ols_fit_predict_by('baseline_reg', fold_id, masked_target, [temperature, is_holiday, has_promo])
 ),
 whatif_ols AS (
-    SELECT group_id AS fold_id, yhat, is_training, y
+    SELECT fold_id, yhat, is_training, masked_target
     FROM ols_fit_predict_by('whatif_reg', fold_id, masked_target, [temperature, is_holiday, has_promo])
 ),
 baseline_test AS (
@@ -633,7 +588,7 @@ SELECT 'Promotion Effect Estimation:' AS step;
 -- ols_fit_agg returns: {coefficients, intercept, r_squared, adj_r_squared, residual_std_error, n_observations, n_features}
 -- Features order: [temperature, is_holiday, has_promo] → coefficients in same order
 CREATE OR REPLACE TABLE ols_model AS
-SELECT ols_fit_agg(target_col, [temperature, is_holiday, has_promo]) AS model
+SELECT ols_fit_agg(revenue, [temperature, is_holiday, has_promo]) AS model
 FROM baseline_reg
 WHERE split = 'train';
 
@@ -673,7 +628,7 @@ SELECT 'Bootstrap Confidence Intervals (95%):' AS step;
 
 -- First, prepare training data with row IDs
 CREATE OR REPLACE TABLE training_for_bootstrap AS
-SELECT ROW_NUMBER() OVER () AS row_id, target_col, temperature, is_holiday, has_promo
+SELECT ROW_NUMBER() OVER () AS row_id, revenue, temperature, is_holiday, has_promo
 FROM baseline_reg WHERE split = 'train';
 
 -- Create bootstrap samples by sampling row IDs with replacement
@@ -694,7 +649,7 @@ bootstrap_draws AS (
 resampled AS (
     SELECT
         b.iter,
-        t.target_col,
+        t.revenue,
         t.temperature,
         t.is_holiday,
         t.has_promo
@@ -704,7 +659,7 @@ resampled AS (
 -- Fit OLS on each bootstrap sample and extract has_promo coefficient
 SELECT
     iter,
-    (ols_fit_agg(target_col, [temperature, is_holiday, has_promo])).coefficients[3] AS promo_coef
+    (ols_fit_agg(revenue, [temperature, is_holiday, has_promo])).coefficients[3] AS promo_coef
 FROM resampled
 GROUP BY iter;
 
@@ -764,7 +719,7 @@ FROM generate_series(1, 500) t(i);
 .print '-----------------------------------------------------------------------------'
 .print 'Step 1: Create index-only CV splits (no data columns)'
 
--- ts_cv_split_index returns ONLY: group_col, date_col, fold_id, split
+-- ts_cv_split_index returns ONLY: <group_col>, <date_col>, fold_id, split
 -- No target column = less memory for large datasets
 CREATE OR REPLACE TABLE cv_index AS
 SELECT * FROM ts_cv_split_index_by(
@@ -785,18 +740,18 @@ ORDER BY fold_id, split;
 
 .print ''
 .print 'Step 2: Join back to source to get full data (ts_hydrate_split_full_by removed)'
-.print '  Use a plain JOIN on group_col + date_col to retrieve all source columns'
+.print '  Use a plain JOIN on the key + date columns to retrieve all source columns'
 
 -- Join index splits back to source table to get all data columns
 -- Note: ts_hydrate_split_full_by has been removed; use a plain JOIN instead.
 SELECT 'Hydrated data (joined from source):' AS info;
 SELECT
-    ci.fold_id, ci.split, ci.group_col AS store_id, ci.date_col AS date,
+    ci.fold_id, ci.split, ci.store_id, ci.date,
     ls.sales
 FROM cv_index ci
-JOIN large_sales ls ON ci.group_col = ls.store_id AND ci.date_col = ls.date
-WHERE ci.group_col = 'STORE1'
-ORDER BY ci.fold_id, ci.date_col
+JOIN large_sales ls ON ci.store_id = ls.store_id AND ci.date = ls.date
+WHERE ci.store_id = 'STORE1'
+ORDER BY ci.fold_id, ci.date
 LIMIT 10;
 
 .print ''
@@ -840,12 +795,10 @@ SELECT * FROM ts_cv_folds_by('large_sales', store_id, date, sales, 2, 7, MAP{});
 .print '  Test rows:  last training value per group/fold (strategy: last_value)'
 
 SELECT 'ts_cv_hydrate_by masks competitor_price in test rows:' AS info;
--- Note: ts_cv_hydrate_by returns unknown feature columns as VARCHAR;
--- cast to DOUBLE before arithmetic.
+-- Unknown feature columns keep their source type (DOUBLE here).
 SELECT
     fold_id, split, store_id, date,
-    day_of_week,                     -- join known feature separately below
-    ROUND(competitor_price::DOUBLE, 2) AS competitor_price   -- masked in test rows
+    ROUND(competitor_price, 2) AS competitor_price   -- masked in test rows
 FROM ts_cv_hydrate_by(
     'folds_p8',
     'store_features',
@@ -864,7 +817,7 @@ LIMIT 5;
 SELECT
     h.fold_id, h.split, h.store_id, h.date,
     sf.day_of_week,                           -- KNOWN: use directly from source
-    ROUND(h.competitor_price::DOUBLE, 2) AS competitor_price  -- cast VARCHAR → DOUBLE
+    ROUND(h.competitor_price, 2) AS competitor_price
 FROM ts_cv_hydrate_by(
     'folds_p8', 'store_features', store_id, date,
     ['competitor_price'], MAP{'strategy': 'last_value'}
@@ -903,7 +856,7 @@ SELECT
     h.date,
     (h.split = 'test') AS _is_test,
     sf.day_of_week,
-    ROUND(h.competitor_price::DOUBLE, 2) AS competitor_price_masked  -- NULL in test rows; cast VARCHAR → DOUBLE
+    ROUND(h.competitor_price, 2) AS competitor_price_masked  -- NULL in test rows
 FROM ts_cv_hydrate_by(
     'folds_p8', 'store_features', store_id, date,
     ['competitor_price'], MAP{'strategy': 'null'}  -- NULL in test rows

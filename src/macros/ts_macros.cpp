@@ -1929,7 +1929,7 @@ SELECT * FROM _ts_cv_split_native(
 ORDER BY 4, 1, 2
 )",
     "Creates cross-validation train/test splits from explicit fold boundary dates.",
-    "SELECT * FROM ts_cv_split_by('sales', product_id, date, qty, 'folds', fold_id, cutoff)",
+    "SELECT * FROM ts_cv_split_by('sales', product_id, date, qty, [DATE '2024-01-10', DATE '2024-01-20'], 7)",
     "cross-validation"},
 
     // ts_cv_split_index_by: Memory-efficient CV split that returns only index columns (no data columns)
@@ -2152,13 +2152,13 @@ src AS (
     FROM query_table(source::VARCHAR)
     QUALIFY ROW_NUMBER() OVER (PARTITION BY group_col, date_trunc('second', date_col::TIMESTAMP) ORDER BY date_col) = 1
 ),
--- Join cv with src, keeping source row as JSON for native function
+-- Join cv with src, passing the source row as a STRUCT so the features keep their types
 -- cv_folds from ts_cv_folds_by has exactly 5 columns: group, date, target, fold_id, split
--- The native function expects: group, date, target, fold_id, split, __src_json
+-- The native function expects: group, date, target, fold_id, split, __src_row
 joined AS (
     SELECT
         cv.* EXCLUDE (__cv_grp, __cv_dt),
-        to_json(src) AS __src_json
+        src AS __src_row
     FROM cv
     JOIN src ON cv.__cv_grp = src.__src_grp AND cv.__cv_dt = src.__src_dt
 )

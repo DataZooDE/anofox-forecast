@@ -29,7 +29,8 @@ namespace duckdb {
 //   - unknown_features: VARCHAR[] of feature column names to extract from JSON
 //   - params MAP: {strategy, fill_value}
 //
-// Output: cv_folds columns (group, date, target, fold_id, split) + unknown features as VARCHAR
+// Output: cv_folds columns (group, date, target, fold_id, split) + unknown features, each
+// with its type in the source row
 // ============================================================================
 
 // ============================================================================
@@ -41,8 +42,10 @@ struct TsCvHydrateNativeBindData : public TableFunctionData {
     string strategy = "last_value";  // last_value, null, default
     string fill_value = "";
 
-    // Unknown features to extract from JSON
+    // Unknown features, read from the source-row STRUCT (column 5)
     vector<string> unknown_feature_names;
+    vector<idx_t> unknown_feature_idx;        // child index in the source-row STRUCT
+    vector<LogicalType> unknown_feature_types; // the source column's type
 
     // CV folds column info (first 5 columns)
     LogicalType group_type;
@@ -64,7 +67,7 @@ struct TsCvHydrateRow {
     int64_t fold_id;
     string split;
     int64_t date_micros;  // For sorting
-    vector<string> unknown_values;  // Values for each unknown feature (as strings)
+    vector<Value> unknown_values;  // Values for each unknown feature (source types)
 };
 
 // ============================================================================
@@ -77,8 +80,8 @@ struct TsCvHydrateNativeGlobalState : public GlobalTableFunctionState {
     vector<TsCvHydrateRow> rows;
 
     // Last known values per (group, fold) for each unknown feature
-    // Key: "group_key|fold_id" -> vector of string values (one per unknown feature)
-    std::map<string, vector<string>> last_known;
+    // Key: "group_key|fold_id" -> one value per unknown feature
+    std::map<string, vector<Value>> last_known;
 
     // Output buffer (after processing)
     vector<TsCvHydrateRow> output;
@@ -192,65 +195,6 @@ static int64_t DateValueToMicros(const Value &date_val, DateColumnType date_type
     return 0;
 }
 
-// Extract a value from a JSON string by key
-// Returns empty string if not found or null
-static string ExtractJsonValue(const string &json_str, const string &key) {
-    // Simple JSON extraction - look for "key": value pattern
-    // This handles basic cases; DuckDB's json_extract would be more robust
-    // but we're working with the raw string here
-
-    // Look for "key":
-    string search_key = "\"" + key + "\":";
-    size_t pos = json_str.find(search_key);
-    if (pos == string::npos) {
-        return "";
-    }
-
-    pos += search_key.length();
-
-    // Skip whitespace
-    while (pos < json_str.length() && (json_str[pos] == ' ' || json_str[pos] == '\t')) {
-        pos++;
-    }
-
-    if (pos >= json_str.length()) {
-        return "";
-    }
-
-    // Check for null
-    if (json_str.substr(pos, 4) == "null") {
-        return "";
-    }
-
-    // Check if it's a string value (starts with quote)
-    if (json_str[pos] == '"') {
-        pos++;  // Skip opening quote
-        size_t end = pos;
-        while (end < json_str.length() && json_str[end] != '"') {
-            if (json_str[end] == '\\' && end + 1 < json_str.length()) {
-                end += 2;  // Skip escaped character
-            } else {
-                end++;
-            }
-        }
-        return json_str.substr(pos, end - pos);
-    }
-
-    // It's a number, boolean, or other value - read until comma, }, or ]
-    size_t end = pos;
-    while (end < json_str.length() &&
-           json_str[end] != ',' &&
-           json_str[end] != '}' &&
-           json_str[end] != ']') {
-        end++;
-    }
-
-    string value = json_str.substr(pos, end - pos);
-    // Trim whitespace
-    StringUtil::Trim(value);
-    return value;
-}
-
 // ============================================================================
 // Parameter Validation
 // ============================================================================
@@ -316,7 +260,7 @@ static unique_ptr<FunctionData> TsCvHydrateNativeBind(
 
     // Input layout from SQL wrapper:
     // Columns 0-4: group, date, target, fold_id, split (cv_folds columns)
-    // Column 5: __src_json (JSON string of source row)
+    // Column 5: __src_row (the source row as a STRUCT; features keep their types)
     //
     // Parameters:
     // input.inputs[0] is TABLE
@@ -325,7 +269,7 @@ static unique_ptr<FunctionData> TsCvHydrateNativeBind(
 
     if (input.input_table_types.size() < 6) {
         throw InvalidInputException(
-            "_ts_cv_hydrate_native requires 6 columns (cv_folds columns + __src_json). Got %zu columns.",
+            "_ts_cv_hydrate_native requires 6 columns (cv_folds columns + __src_row). Got %zu columns.",
             input.input_table_types.size());
     }
 
@@ -349,6 +293,29 @@ static unique_ptr<FunctionData> TsCvHydrateNativeBind(
             "_ts_cv_hydrate_native: unknown_features array cannot be empty");
     }
 
+    // Locate each feature in the source-row STRUCT (case-insensitive, like column names)
+    auto &row_type = input.input_table_types[5];
+    if (row_type.id() != LogicalTypeId::STRUCT) {
+        throw InvalidInputException("_ts_cv_hydrate_native: column 6 must be the source row as a STRUCT, got %s",
+                                    row_type.ToString());
+    }
+    auto &children = StructType::GetChildTypes(row_type);
+    for (const auto &feat_name : bind_data->unknown_feature_names) {
+        idx_t found = DConstants::INVALID_INDEX;
+        for (idx_t c = 0; c < children.size(); c++) {
+            if (StringUtil::CIEquals(NameString(children[c].first), feat_name)) {
+                found = c;
+                break;
+            }
+        }
+        if (found == DConstants::INVALID_INDEX) {
+            throw InvalidInputException("ts_cv_hydrate_by: unknown feature '%s' is not a column of the source table",
+                                        feat_name);
+        }
+        bind_data->unknown_feature_idx.push_back(found);
+        bind_data->unknown_feature_types.push_back(children[found].second);
+    }
+
     // Parse params MAP (input.inputs[2])
     if (input.inputs.size() >= 3 && !input.inputs[2].IsNull()) {
         auto params = NormalizeParamsValue(input.inputs[2]);
@@ -366,7 +333,7 @@ static unique_ptr<FunctionData> TsCvHydrateNativeBind(
     }
     bind_data->strategy = strategy_lower;
 
-    // Build output schema: cv_folds columns + unknown features as VARCHAR
+    // Build output schema: cv_folds columns + unknown features with their source types
     // Column 0: group
     return_types.push_back(bind_data->group_type);
     names.push_back(MakeBindName(bind_data->group_col_name));
@@ -387,10 +354,10 @@ static unique_ptr<FunctionData> TsCvHydrateNativeBind(
     return_types.push_back(LogicalType::VARCHAR);
     names.push_back(MakeBindName("split"));
 
-    // Columns 5+: unknown features as VARCHAR
-    for (const auto &feat_name : bind_data->unknown_feature_names) {
-        return_types.push_back(LogicalType::VARCHAR);
-        names.push_back(MakeBindName(feat_name));
+    // Columns 5+: unknown features, typed as in the source
+    for (idx_t i = 0; i < bind_data->unknown_feature_names.size(); i++) {
+        return_types.push_back(bind_data->unknown_feature_types[i]);
+        names.push_back(MakeBindName(bind_data->unknown_feature_names[i]));
     }
 
     return std::move(bind_data);
@@ -444,9 +411,8 @@ static OperatorResultType TsCvHydrateNativeInOut(
         Value fold_id_val = input.GetValue(3, row_idx);
         Value split_val = input.GetValue(4, row_idx);
 
-        // Read JSON column (5)
-        Value json_val = input.GetValue(5, row_idx);
-        string json_str = json_val.IsNull() ? "{}" : json_val.ToString();
+        // Source row (5), a STRUCT
+        Value src_row = input.GetValue(5, row_idx);
 
         // Skip rows with null date (shouldn't happen after join, but be safe)
         if (date_val.IsNull()) continue;
@@ -459,10 +425,13 @@ static OperatorResultType TsCvHydrateNativeInOut(
         row.split = split_val.IsNull() ? "" : split_val.ToString();
         row.date_micros = DateValueToMicros(date_val, date_col_type);
 
-        // Extract unknown feature values from JSON
-        for (const auto &feat_name : bind_data.unknown_feature_names) {
-            string val = ExtractJsonValue(json_str, feat_name);
-            row.unknown_values.push_back(val);
+        // Unknown feature values, typed
+        for (idx_t i = 0; i < bind_data.unknown_feature_idx.size(); i++) {
+            if (src_row.IsNull()) {
+                row.unknown_values.push_back(Value(bind_data.unknown_feature_types[i]));
+            } else {
+                row.unknown_values.push_back(StructValue::GetChildren(src_row)[bind_data.unknown_feature_idx[i]]);
+            }
         }
 
         local_batch.push_back(std::move(row));
@@ -540,14 +509,16 @@ static OperatorFinalizeResultType TsCvHydrateNativeFinalize(
                 out_row.unknown_values.resize(num_features);
 
                 if (bind_data.strategy == "null") {
-                    // All test values become empty (will be output as NULL)
                     for (idx_t i = 0; i < num_features; i++) {
-                        out_row.unknown_values[i] = "";
+                        out_row.unknown_values[i] = Value(bind_data.unknown_feature_types[i]);
                     }
                 } else if (bind_data.strategy == "default") {
-                    // All test values become fill_value
+                    // fill_value cast to each feature's type ('' = NULL)
                     for (idx_t i = 0; i < num_features; i++) {
-                        out_row.unknown_values[i] = bind_data.fill_value;
+                        out_row.unknown_values[i] =
+                            bind_data.fill_value.empty()
+                                ? Value(bind_data.unknown_feature_types[i])
+                                : Value(bind_data.fill_value).DefaultCastAs(bind_data.unknown_feature_types[i]);
                     }
                 } else {
                     // last_value: use last known from train
@@ -555,9 +526,9 @@ static OperatorFinalizeResultType TsCvHydrateNativeFinalize(
                     if (it != gstate.last_known.end() && it->second.size() == num_features) {
                         out_row.unknown_values = it->second;
                     } else {
-                        // No last_known available, use empty (will be NULL)
+                        // No last_known available: NULL
                         for (idx_t i = 0; i < num_features; i++) {
-                            out_row.unknown_values[i] = "";
+                            out_row.unknown_values[i] = Value(bind_data.unknown_feature_types[i]);
                         }
                     }
                 }
@@ -592,18 +563,9 @@ static OperatorFinalizeResultType TsCvHydrateNativeFinalize(
         output.data[3].SetValue(output_idx, Value::BIGINT(row.fold_id));
         output.data[4].SetValue(output_idx, Value(row.split));
 
-        // Unknown feature columns (as VARCHAR)
+        // Unknown feature columns (source types)
         for (idx_t i = 0; i < num_features; i++) {
-            if (row.unknown_values[i].empty() && bind_data.strategy == "null" && row.split != "train") {
-                // For null strategy on test rows, output actual NULL
-                output.data[5 + i].SetValue(output_idx, Value());
-            } else if (row.unknown_values[i].empty()) {
-                // Empty value from JSON extraction - could be NULL or empty string
-                // Output as NULL for consistency
-                output.data[5 + i].SetValue(output_idx, Value());
-            } else {
-                output.data[5 + i].SetValue(output_idx, Value(row.unknown_values[i]));
-            }
+            output.data[5 + i].SetValue(output_idx, row.unknown_values[i]);
         }
 
         output_idx++;
@@ -624,8 +586,8 @@ static OperatorFinalizeResultType TsCvHydrateNativeFinalize(
 
 void RegisterTsCvHydrateNativeFunction(ExtensionLoader &loader) {
     // Table-in-out function: (TABLE, unknown_features, params)
-    // Input table: pre-joined cv_folds + __src_json column
-    // Columns: group, date, target, fold_id, split, __src_json
+    // Input table: pre-joined cv_folds + __src_row column
+    // Columns: group, date, target, fold_id, split, __src_row (STRUCT)
     TableFunction func(
         "_ts_cv_hydrate_native",
         {LogicalType::TABLE,                    // Input table (pre-joined)
