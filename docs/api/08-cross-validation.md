@@ -292,9 +292,13 @@ ts_cv_hydrate_by(
 | `<target_col>` | DOUBLE | Target value |
 | `fold_id` | BIGINT | Fold number |
 | `split` | VARCHAR | `'train'` or `'test'` |
-| `<feature_1>` | VARCHAR | First unknown feature (with masking) |
-| `<feature_2>` | VARCHAR | Second unknown feature (with masking) |
-| ... | VARCHAR | Additional unknown features |
+| `<feature_1>` | (source type) | First unknown feature (with masking) |
+| `<feature_2>` | (source type) | Second unknown feature (with masking) |
+| ... | (source type) | Additional unknown features |
+
+Each feature keeps its type in `source` (earlier releases returned `VARCHAR`). With
+`strategy := 'default'`, `fill_value` is cast to each feature's type. A feature name that is
+not a column of `source` is an error.
 
 **Basic Usage:**
 

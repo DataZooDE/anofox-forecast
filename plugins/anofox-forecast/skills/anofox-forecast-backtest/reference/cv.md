@@ -23,7 +23,7 @@ Other ways to make folds: `ts_cv_split_by` (custom cut-off dates), `ts_cv_split_
 
 ## Extra columns: `ts_cv_hydrate_by`
 
-`ts_cv_hydrate_by(cv_folds, source, group_col, date_col, unknown_features VARCHAR[], params := MAP{})` joins columns of `source` onto the folds for features **not known in advance** (observed weather, actual footfall): train rows get the real values, test rows a fill, so the backtest cannot peek. `params` `strategy`: `'last_value'` (default, last train value per group and fold), `'null'`, or `'default'` with `fill_value`. The hydrated columns are `VARCHAR`: cast them. Features known in advance (planned promotions, calendar) need no masking: join them onto the folds by group and date.
+`ts_cv_hydrate_by(cv_folds, source, group_col, date_col, unknown_features VARCHAR[], params := MAP{})` joins columns of `source` onto the folds for features **not known in advance** (observed weather, actual footfall): train rows get the real values, test rows a fill, so the backtest cannot peek. `params` `strategy`: `'last_value'` (default, last train value per group and fold), `'null'`, or `'default'` with `fill_value`. The hydrated columns keep their source types; a name that is not a column of `source` is an error. Features known in advance (planned promotions, calendar) need no masking: join them onto the folds by group and date.
 
 ```sql
 CREATE OR REPLACE TABLE folds AS SELECT * FROM ts_cv_folds_by('clean', product_id, ds, y, 3, 12, MAP{});

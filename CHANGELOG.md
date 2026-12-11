@@ -55,6 +55,16 @@ use the semver numbering this project started with.
 
 ### Fixed
 
+- **`ts_cv_hydrate_by` returns the unknown features with their source types** (they were
+  `VARCHAR`, so `ols_fit_predict_by` over a mixed feature list failed with
+  `Cannot deduce template type 'T' in function: 'list_value'`, and arithmetic needed casts).
+  The source row reaches the native as a STRUCT instead of JSON; an empty string stays an
+  empty string (was `NULL`). With `strategy := 'default'`, `fill_value` is cast to each
+  feature's type. A feature that is not a column of `source` is an error (was a silent
+  `NULL` column).
+- `examples/backtesting/synthetic_backtest_examples.sql` runs to its end: it read the
+  removed `group_id`/`y` columns of `ols_fit_predict_by`, passed a frequency to
+  `ts_cv_split_by` (which has none) and selected a feature hydrate does not return.
 - `ts_validate_timestamps_summary_by`'s `invalid_groups` list is ordered, so it is the
   same on every run (was in arbitrary order).
 ## [2026.11.26] - 2026-11-26 — forecasting with given model parameters

@@ -1,0 +1,44 @@
+# name: test/sql/correctness/hydrate_types.test
+# description: ts_cv_hydrate_by returns each unknown feature with its source type (it used
+#   to return VARCHAR, which broke ols_fit_predict_by over mixed feature lists). The
+#   'default' fill_value is cast to the feature's type; an unknown feature name is an error.
+# group: [sql]
+
+require anofox_forecast
+
+statement ok
+CREATE TABLE hs AS SELECT 'A' AS g, DATE '2024-01-01' + i::INT AS d, (10 + i)::DOUBLE AS y,
+       (20.5 + i)::DOUBLE AS temp, (i % 2)::INTEGER AS flag, DATE '2023-01-01' + i::INT AS since,
+       CASE WHEN i = 1 THEN '' ELSE 'x' || i END AS tag
+FROM range(20) t(i);
+
+statement ok
+CREATE TABLE hf AS SELECT * FROM ts_cv_folds_by('hs', g, d, y, 1, 3, MAP{});
+
+query T
+SELECT string_agg(column_name || ':' || column_type, ',') FROM (DESCRIBE SELECT * FROM ts_cv_hydrate_by('hf', 'hs', g, d, ['temp', 'flag', 'since', 'tag']));
+----
+g:VARCHAR,d:DATE,y:DOUBLE,fold_id:BIGINT,split:VARCHAR,temp:DOUBLE,flag:INTEGER,since:DATE,tag:VARCHAR
+
+# Test rows carry the last training value, typed.
+query IIII
+SELECT DISTINCT temp, flag, since, tag FROM ts_cv_hydrate_by('hf', 'hs', g, d, ['temp', 'flag', 'since', 'tag']) WHERE split = 'test';
+----
+36.5	0	2023-01-17	x16
+
+# An empty string stays an empty string (was NULL).
+query I
+SELECT count(*) FROM ts_cv_hydrate_by('hf', 'hs', g, d, ['tag']) WHERE split = 'train' AND tag = '';
+----
+1
+
+# 'default' casts fill_value to each feature's type.
+query II
+SELECT DISTINCT temp, flag FROM ts_cv_hydrate_by('hf', 'hs', g, d, ['temp', 'flag'], {'strategy': 'default', 'fill_value': '7'}) WHERE split = 'test';
+----
+7.0	7
+
+statement error
+SELECT * FROM ts_cv_hydrate_by('hf', 'hs', g, d, ['nope']);
+----
+unknown feature 'nope' is not a column of the source table
