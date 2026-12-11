@@ -101,7 +101,7 @@ auto-detectable period.
 |--------|------|-------------|
 | `<group_col>` | (same as input) | Series identifier |
 | `forecast_step` | INTEGER | Forecast horizon step (1, 2, …, horizon) |
-| `ds` | (same type as input) | Forecast timestamp, always named `ds` whatever the input date column is called (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
+| `<date_col>` | (same type as input) | Forecast timestamp, under the caller's date column name (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
 | `yhat` | DOUBLE | Point forecast (combined from all named members) |
 | `yhat_lower` | DOUBLE | Lower bound of the crate `Ensemble`'s own `predict_with_intervals` at `confidence_level` (default 0.90) |
 | `yhat_upper` | DOUBLE | Upper bound of the crate `Ensemble`'s own `predict_with_intervals` at `confidence_level` (default 0.90) |

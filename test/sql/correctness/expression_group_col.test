@@ -43,13 +43,13 @@ statement ok
 CREATE TABLE fcrk AS SELECT store||'-'||region AS series, * FROM fcr;
 
 statement ok
-CREATE TABLE cal_plain AS SELECT * FROM ts_conformal_calibrate('cvr', store, y, yhat);
+CREATE TABLE cal_plain AS SELECT * FROM ts_conformal_calibrate('cvr', store, units, yhat);
 
 statement ok
-CREATE TABLE cal_key AS SELECT * FROM ts_conformal_calibrate('cvrk', series, y, yhat);
+CREATE TABLE cal_key AS SELECT * FROM ts_conformal_calibrate('cvrk', series, units, yhat);
 
 statement ok
-CREATE TABLE ivr AS SELECT store, region, ds, yhat - 1 AS lo, yhat + 1 AS up FROM fcr;
+CREATE TABLE ivr AS SELECT store, region, day, yhat - 1 AS lo, yhat + 1 AS up FROM fcr;
 
 statement ok
 CREATE TABLE ivrk AS SELECT store||'-'||region AS series, * FROM ivr;
@@ -80,19 +80,19 @@ true	0
 
 # ts_conformal_apply_by
 query II
-SELECT (SELECT count(*) FROM ts_conformal_apply_by('fcr', store || '-' || region, ds, yhat, 'cal_key')) = (SELECT count(*) FROM (SELECT * FROM ts_conformal_apply_by('fcrk', series, ds, yhat, 'cal_key'))), count(*) FROM (SELECT * FROM ts_conformal_apply_by('fcr', store || '-' || region, ds, yhat, 'cal_key') EXCEPT ALL SELECT * FROM ts_conformal_apply_by('fcrk', series, ds, yhat, 'cal_key'));
+SELECT (SELECT count(*) FROM ts_conformal_apply_by('fcr', store || '-' || region, day, yhat, 'cal_key')) = (SELECT count(*) FROM (SELECT * FROM ts_conformal_apply_by('fcrk', series, day, yhat, 'cal_key'))), count(*) FROM (SELECT * FROM ts_conformal_apply_by('fcr', store || '-' || region, day, yhat, 'cal_key') EXCEPT ALL SELECT * FROM ts_conformal_apply_by('fcrk', series, day, yhat, 'cal_key'));
 ----
 true	0
 
 # ts_conformal_by
 query II
-SELECT (SELECT count(*) FROM ts_conformal_by('cvr', store || '-' || region, day, y, yhat, yhat)) = (SELECT count(*) FROM (SELECT * FROM ts_conformal_by('cvrk', series, day, y, yhat, yhat))), count(*) FROM (SELECT * FROM ts_conformal_by('cvr', store || '-' || region, day, y, yhat, yhat) EXCEPT ALL SELECT * FROM ts_conformal_by('cvrk', series, day, y, yhat, yhat));
+SELECT (SELECT count(*) FROM ts_conformal_by('cvr', store || '-' || region, day, units, yhat, yhat)) = (SELECT count(*) FROM (SELECT * FROM ts_conformal_by('cvrk', series, day, units, yhat, yhat))), count(*) FROM (SELECT * FROM ts_conformal_by('cvr', store || '-' || region, day, units, yhat, yhat) EXCEPT ALL SELECT * FROM ts_conformal_by('cvrk', series, day, units, yhat, yhat));
 ----
 true	0
 
 # ts_conformal_calibrate
 query II
-SELECT (SELECT count(*) FROM ts_conformal_calibrate('cvr', store || '-' || region, y, yhat)) = (SELECT count(*) FROM (SELECT * FROM ts_conformal_calibrate('cvrk', series, y, yhat))), count(*) FROM (SELECT * FROM ts_conformal_calibrate('cvr', store || '-' || region, y, yhat) EXCEPT ALL SELECT * FROM ts_conformal_calibrate('cvrk', series, y, yhat));
+SELECT (SELECT count(*) FROM ts_conformal_calibrate('cvr', store || '-' || region, units, yhat)) = (SELECT count(*) FROM (SELECT * FROM ts_conformal_calibrate('cvrk', series, units, yhat))), count(*) FROM (SELECT * FROM ts_conformal_calibrate('cvr', store || '-' || region, units, yhat) EXCEPT ALL SELECT * FROM ts_conformal_calibrate('cvrk', series, units, yhat));
 ----
 true	0
 
@@ -350,7 +350,7 @@ true	0
 
 # ts_interval_width_by
 query II
-SELECT (SELECT count(*) FROM ts_interval_width_by('ivr', store || '-' || region, ds, lo, up)) = (SELECT count(*) FROM (SELECT * FROM ts_interval_width_by('ivrk', series, ds, lo, up))), count(*) FROM (SELECT * FROM ts_interval_width_by('ivr', store || '-' || region, ds, lo, up) EXCEPT ALL SELECT * FROM ts_interval_width_by('ivrk', series, ds, lo, up));
+SELECT (SELECT count(*) FROM ts_interval_width_by('ivr', store || '-' || region, day, lo, up)) = (SELECT count(*) FROM (SELECT * FROM ts_interval_width_by('ivrk', series, day, lo, up))), count(*) FROM (SELECT * FROM ts_interval_width_by('ivr', store || '-' || region, day, lo, up) EXCEPT ALL SELECT * FROM ts_interval_width_by('ivrk', series, day, lo, up));
 ----
 true	0
 

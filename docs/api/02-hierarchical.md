@@ -71,7 +71,7 @@ SELECT * FROM ts_forecast_by('prepared_data', unique_id, sale_date, quantity,
 ```sql
 -- Step 4: Split keys for analysis (with custom column names)
 SELECT * FROM ts_split_keys(
-    (SELECT unique_id, ds, yhat FROM forecasts),
+    (SELECT unique_id, sale_date, yhat FROM forecasts),
     columns := ['region_id', 'store_id', 'item_id']
 );
 ```
@@ -353,25 +353,25 @@ ts_split_keys(
 ```sql
 -- Default column names (id_part_1, id_part_2, id_part_3)
 SELECT * FROM ts_split_keys(
-    (SELECT unique_id, ds, yhat FROM forecasts)
+    (SELECT unique_id, sale_date, yhat FROM forecasts)
 );
 
 -- With custom column names
 SELECT * FROM ts_split_keys(
-    (SELECT unique_id, ds, yhat FROM forecasts),
+    (SELECT unique_id, sale_date, yhat FROM forecasts),
     columns := ['region_id', 'store_id', 'item_id']
 );
--- Returns: region_id, store_id, item_id, ds, yhat
+-- Returns: region_id, store_id, item_id, sale_date, yhat
 
 -- Custom separator
 SELECT * FROM ts_split_keys(
-    (SELECT unique_id, ds, yhat FROM forecasts),
+    (SELECT unique_id, sale_date, yhat FROM forecasts),
     separator := '-'
 );
 
 -- Filter to store-level forecasts
 SELECT * FROM ts_split_keys(
-    (SELECT unique_id, ds, yhat FROM forecasts)
+    (SELECT unique_id, sale_date, yhat FROM forecasts)
 ) WHERE id_part_3 = 'AGGREGATED' AND id_part_2 != 'AGGREGATED';
 ```
 
@@ -398,14 +398,14 @@ SELECT * FROM ts_forecast_by('prepared_data', unique_id, sale_date, quantity,
     'AutoETS', 28, '1d', MAP{'seasonal_period': '7'});
 
 -- Step 4: Split keys for analysis with original column names (ts_split_keys
--- preserves the date/value column names passed in -- ds/yhat here, since that's
--- what ts_forecast_by's output actually calls them)
+-- preserves the date/value column names passed in -- sale_date/yhat here, the
+-- names ts_forecast_by's output keeps)
 SELECT *
 FROM ts_split_keys(
-    (SELECT unique_id, ds, yhat FROM forecasts),
+    (SELECT unique_id, sale_date, yhat FROM forecasts),
     columns := ['region_id', 'store_id', 'item_id']
 )
-ORDER BY region_id, store_id, item_id, ds;
+ORDER BY region_id, store_id, item_id, sale_date;
 ```
 
 ---

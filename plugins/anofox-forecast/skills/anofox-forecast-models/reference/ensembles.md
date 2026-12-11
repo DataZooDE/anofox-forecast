@@ -25,7 +25,7 @@ FROM ts_forecast_by('ae_test', id, ds, y, 'AutoEnsemble', 5, '1d',
 ```text
 ts_forecast_ensemble_by(source, group_col, date_col, target_col, members VARCHAR[], horizon, frequency,
                         combination_method := 'mean', seasonal_period := 0)
-  → group_col, forecast_step, ds, yhat, yhat_lower, yhat_upper, model_name, level
+  → group_col, forecast_step, date_col, yhat, yhat_lower, yhat_upper, model_name, level
 ```
 
 Any model except `GARCH` and `AutoEnsemble` may be a member; at least 2. An unknown or blocked member is an error naming it.

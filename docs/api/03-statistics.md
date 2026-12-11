@@ -172,7 +172,7 @@ ts_data_quality_by(source VARCHAR, group_col COLUMN, date_col COLUMN, value_col 
 **Returns:**
 | Column | Type | Description |
 |--------|------|-------------|
-| `unique_id` | (same as group_col) | Series identifier |
+| *(group_col)* | (same as group_col) | Series identifier, named after the caller's column |
 | `structural_score` | DOUBLE | `0.7 * (n_present / length) + 0.3 * min(1, n_present / n_short)`, clamped to `[0, 1]` — completeness weighted with a length factor against `n_short` |
 | `temporal_score` | DOUBLE | `clamp(1 - 5 * n_gaps / expected_length, 0, 1)`; `1.0` when no gap information is available (e.g. a single observation) |
 | `magnitude_score` | DOUBLE | Magnitude dimension score (0-1) - measures value distribution health (IQR outliers, 4-sigma extremes) |
@@ -199,7 +199,7 @@ SELECT * FROM ts_data_quality_by('sales', product_id, date, quantity, 10, '1d');
 
 -- Access specific fields
 SELECT
-    unique_id,
+    product_id,
     overall_score,
     n_gaps,
     n_gap_runs,
@@ -208,7 +208,7 @@ SELECT
 FROM ts_data_quality_by('sales', product_id, date, quantity, 10, '1d');
 
 -- Filter for high-quality series
-SELECT unique_id
+SELECT product_id
 FROM ts_data_quality_by('sales', product_id, date, quantity, 10, '1d')
 WHERE overall_score > 0.8;
 ```

@@ -126,7 +126,7 @@ SELECT COUNT(*) FROM ts_data_quality('varchar_data', id, ds, y, 10, '1d');
 query I
 SELECT overall_score IS NOT NULL
 FROM ts_data_quality('varchar_data', id, ds, y, 10, '1d')
-WHERE unique_id = 'A';
+WHERE id = 'A';
 ----
 true
 

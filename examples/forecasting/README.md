@@ -115,11 +115,14 @@ When `MAP{}` is passed (empty), uses model defaults.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | VARCHAR | Series identifier |
-| `ds` | TIMESTAMP | Forecast timestamp |
-| `forecast` | DOUBLE | Point forecast value |
-| `lo_90` | DOUBLE | Lower 90% prediction interval |
-| `hi_90` | DOUBLE | Upper 90% prediction interval |
+| `<group_col>` | (input type) | Series identifier, under the caller's column name |
+| `forecast_step` | INTEGER | Steps ahead, `1` to `horizon` |
+| `<date_col>` | (input type) | Forecast date, under the caller's column name |
+| `yhat` | DOUBLE | Point forecast |
+| `yhat_lower` | DOUBLE | Lower prediction interval at `confidence_level` |
+| `yhat_upper` | DOUBLE | Upper prediction interval at `confidence_level` |
+| `model_name` | VARCHAR | Model used |
+| `level` | DOUBLE | Interval coverage; `NULL` without an interval |
 
 ---
 

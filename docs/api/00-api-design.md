@@ -136,7 +136,7 @@ CREATE OR REPLACE TABLE shop_sales AS
 SELECT 'S' || (i % 2) AS store, 'R1' AS region, DATE '2024-01-01' + (i // 2)::INT AS day, i::DOUBLE AS units
 FROM range(60) t(i);
 
-SELECT "((store || '-') || region)" AS series, forecast_step, ds, yhat
+SELECT "((store || '-') || region)" AS series, forecast_step, day, yhat
 FROM ts_forecast_by('shop_sales', store || '-' || region, day, units, 'Naive', 3, '1d');
 ```
 

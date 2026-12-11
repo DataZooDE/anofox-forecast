@@ -42,9 +42,9 @@ SELECT * FROM ts_cv_forecast_by(
 
 **`ts_cv_forecast_by` output columns:**
 - `fold_id` - which CV fold
-- `product_id` - series identifier (original group column name preserved)
-- `date` - forecast date
-- `y` - actual value
+- `product_id` - series identifier (the caller's group column name)
+- `date` - forecast date (the caller's date column name and type)
+- `quantity` - actual value (the caller's target column name)
 - `yhat` - point forecast
 - `yhat_lower` / `yhat_upper` - each model's own crate-native prediction interval at
   `confidence_level`; see
@@ -63,8 +63,8 @@ SELECT * FROM ts_cv_forecast_by('cv_folds', product_id, date, quantity, 'Naive',
 
 SELECT
     product_id, fold_id,
-    ts_rmse(LIST(y ORDER BY date), LIST(yhat ORDER BY date)) AS rmse,
-    ts_mae(LIST(y ORDER BY date), LIST(yhat ORDER BY date))  AS mae
+    ts_rmse(LIST(quantity ORDER BY date), LIST(yhat ORDER BY date)) AS rmse,
+    ts_mae(LIST(quantity ORDER BY date), LIST(yhat ORDER BY date))  AS mae
 FROM cv_results
 GROUP BY product_id, fold_id;
 ```
@@ -169,7 +169,7 @@ Use `gap` when:
 
 ## Choosing Metrics
 
-Metrics are computed from the forecast output (`y` vs `yhat`) using the metric
+Metrics are computed from the forecast output (actual `quantity` vs `yhat`) using the metric
 functions, so you can report any metric you like from the same run:
 
 ```sql
@@ -180,10 +180,10 @@ SELECT * FROM ts_cv_forecast_by('cv_folds', product_id, date, quantity, 'Naive',
 
 SELECT
     product_id, fold_id,
-    ts_rmse(LIST(y ORDER BY date), LIST(yhat ORDER BY date))  AS rmse,
-    ts_mae(LIST(y ORDER BY date), LIST(yhat ORDER BY date))   AS mae,
-    ts_mape(LIST(y ORDER BY date), LIST(yhat ORDER BY date))  AS mape,
-    ts_smape(LIST(y ORDER BY date), LIST(yhat ORDER BY date)) AS smape
+    ts_rmse(LIST(quantity ORDER BY date), LIST(yhat ORDER BY date))  AS rmse,
+    ts_mae(LIST(quantity ORDER BY date), LIST(yhat ORDER BY date))   AS mae,
+    ts_mape(LIST(quantity ORDER BY date), LIST(yhat ORDER BY date))  AS mape,
+    ts_smape(LIST(quantity ORDER BY date), LIST(yhat ORDER BY date)) AS smape
 FROM cv_results
 GROUP BY product_id, fold_id;
 
@@ -220,8 +220,8 @@ SELECT * FROM ts_cv_forecast_by('cv_folds', product_id, date, quantity, 'Naive',
 SELECT
     model_name,
     COUNT(*) AS n_forecasts,
-    ROUND(AVG(abs(y - yhat)), 2) AS avg_mae,
-    ROUND(AVG(CASE WHEN y BETWEEN yhat_lower AND yhat_upper THEN 1 ELSE 0 END), 2) AS coverage
+    ROUND(AVG(abs(quantity - yhat)), 2) AS avg_mae,
+    ROUND(AVG(CASE WHEN quantity BETWEEN yhat_lower AND yhat_upper THEN 1 ELSE 0 END), 2) AS coverage
 FROM cv_results
 GROUP BY model_name;
 ```
@@ -240,7 +240,7 @@ WITH results AS (
 )
 SELECT
     step,
-    ROUND(AVG(abs(y - yhat)), 2) AS avg_mae
+    ROUND(AVG(abs(quantity - yhat)), 2) AS avg_mae
 FROM results
 GROUP BY step
 ORDER BY step;
@@ -258,7 +258,7 @@ SELECT * FROM ts_cv_forecast_by('cv_folds', product_id, date, quantity, 'Naive',
 
 SELECT
     product_id,
-    ROUND(AVG(abs(y - yhat)), 2) AS avg_mae,
+    ROUND(AVG(abs(quantity - yhat)), 2) AS avg_mae,
     COUNT(*) AS n_obs
 FROM cv_results
 GROUP BY product_id
@@ -282,8 +282,8 @@ WITH comparisons AS (
 )
 SELECT
     model,
-    ROUND(ts_mae(LIST(y), LIST(yhat)), 2)  AS mae,
-    ROUND(ts_rmse(LIST(y), LIST(yhat)), 2) AS rmse
+    ROUND(ts_mae(LIST(quantity), LIST(yhat)), 2)  AS mae,
+    ROUND(ts_rmse(LIST(quantity), LIST(yhat)), 2) AS rmse
 FROM comparisons
 GROUP BY model
 ORDER BY mae;

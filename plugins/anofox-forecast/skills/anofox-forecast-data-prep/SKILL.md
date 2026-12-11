@@ -20,8 +20,7 @@ Forecasting, detection and `ts_cv_folds_by` need each series on a regular grid w
 
 ```sql
 CREATE OR REPLACE TABLE p1 AS SELECT * FROM ts_fill_gaps_by('raw', product_id, ds, y, '1d');
-CREATE OR REPLACE TABLE p2 AS
-SELECT * EXCLUDE (filled_value) REPLACE (filled_value AS y) FROM ts_fill_nulls_const_by('p1', product_id, ds, y, 0.0);
+CREATE OR REPLACE TABLE p2 AS SELECT * FROM ts_fill_nulls_const_by('p1', product_id, ds, y, 0.0);
 CREATE OR REPLACE TABLE p3 AS SELECT * FROM ts_drop_short_by('p2', product_id, 30);
 CREATE OR REPLACE TABLE prepared AS SELECT * FROM ts_drop_constant_by('p3', product_id, y);
 ```
@@ -32,7 +31,7 @@ CREATE OR REPLACE TABLE prepared AS SELECT * FROM ts_drop_constant_by('p3', prod
 
 ## Impute NULLs
 
-The `ts_fill_nulls_*_by` macros leave the value column unchanged and add the filled series as `filled_value`. Swap it in with `SELECT * EXCLUDE (filled_value) REPLACE (filled_value AS y)`, or the next step still sees the `NULL`s.
+The `ts_fill_nulls_*_by` macros return every column of the source with the value column filled in place (same name, position and type). `value_col` must be a column, not an expression.
 
 | Function | Fills with |
 |---|---|
@@ -44,10 +43,8 @@ The `ts_fill_nulls_*_by` macros leave the value column unchanged and add the fil
 There is no linear interpolation. To fill every `NULL` of a level series, run forward then backward:
 
 ```sql
-CREATE OR REPLACE TABLE f1 AS
-SELECT * EXCLUDE (filled_value) REPLACE (filled_value AS y) FROM ts_fill_nulls_forward_by('p1', product_id, ds, y);
-CREATE OR REPLACE TABLE f2 AS
-SELECT * EXCLUDE (filled_value) REPLACE (filled_value AS y) FROM ts_fill_nulls_backward_by('f1', product_id, ds, y);
+CREATE OR REPLACE TABLE f1 AS SELECT * FROM ts_fill_nulls_forward_by('p1', product_id, ds, y);
+CREATE OR REPLACE TABLE f2 AS SELECT * FROM ts_fill_nulls_backward_by('f1', product_id, ds, y);
 ```
 
 Values not yet known after a cut-off date (a future regressor): `ts_mark_unknown_by(source, group_col, date_col, cutoff_date)` adds `is_unknown`; `ts_fill_unknown_by(source, group_col, date_col, value_col, cutoff_date, params)` fills them (`strategy` `'last_value'` default, `'null'`, `'default'` with `fill_value`).
@@ -64,7 +61,7 @@ Values not yet known after a cut-off date (a future regressor): `ts_mark_unknown
 
 ## Transform
 
-- `ts_diff_by(source, group_col, date_col, value_col, diff_order [, seasonal_lag := 1])`: `diff_order` 2 is the second difference `y[t] − 2y[t−1] + y[t−2]`; a seasonal difference `y[t] − y[t−7]` is `diff_order 1, seasonal_lag := 7`. The first `diff_order × seasonal_lag` rows per series are `NULL`.
+- `ts_diff_by(source, group_col, date_col, value_col, diff_order [, seasonal_lag := 1])`: `diff_order` 2 is the second difference `y[t] − 2y[t−1] + y[t−2]`; a seasonal difference `y[t] − y[t−7]` is `diff_order 1, seasonal_lag := 7`. The first `diff_order × seasonal_lag` rows per series are `NULL`. Returns key, date and the differenced value under the input names.
 - `ts_detrend_by(source, group_col, date_col, value_col, method)`: removes a fitted trend (detection skill).
 - `ts_validate_timestamps_by(source, group_col, date_col, expected_timestamps DATE[])`: which expected dates each series lacks (`is_valid`, `n_missing`, `missing_timestamps`).
 

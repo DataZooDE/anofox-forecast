@@ -246,7 +246,7 @@ SELECT group_id, '2023-01-21'::TIMESTAMP + INTERVAL (i - 1) DAY AS date, (25.0 +
 FROM (VALUES ('A'), ('B')) AS groups(group_id), range(1, 8) t(i);
 
 query II
-SELECT COUNT(DISTINCT id), COUNT(*) FROM ts_forecast_exog_by(
+SELECT COUNT(DISTINCT group_id), COUNT(*) FROM ts_forecast_exog_by(
     'exog_by_history', group_id, date, target, ['xreg1'],
     'exog_by_future', date, ['xreg1'], '1d', 'AutoARIMA', 7, MAP{}
 );

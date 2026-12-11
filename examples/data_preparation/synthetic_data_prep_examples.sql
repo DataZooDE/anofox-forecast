@@ -164,25 +164,25 @@ SELECT series_id, LIST(value ORDER BY ts) AS values FROM null_test GROUP BY seri
 
 .print ''
 .print 'After ts_fill_nulls_forward (LOCF):'
-SELECT series_id, LIST(filled_value ORDER BY ts) AS values
+SELECT series_id, LIST(value ORDER BY ts) AS values
 FROM ts_fill_nulls_forward_by('null_test', series_id, ts, value)
 GROUP BY series_id ORDER BY series_id;
 
 .print ''
 .print 'After ts_fill_nulls_backward:'
-SELECT series_id, LIST(filled_value ORDER BY ts) AS values
+SELECT series_id, LIST(value ORDER BY ts) AS values
 FROM ts_fill_nulls_backward_by('null_test', series_id, ts, value)
 GROUP BY series_id ORDER BY series_id;
 
 .print ''
 .print 'After ts_fill_nulls_mean:'
-SELECT series_id, LIST(ROUND(filled_value, 2) ORDER BY ts) AS values
+SELECT series_id, LIST(ROUND(value, 2) ORDER BY ts) AS values
 FROM ts_fill_nulls_mean_by('null_test', series_id, ts, value)
 GROUP BY series_id ORDER BY series_id;
 
 .print ''
 .print 'After ts_fill_nulls_const (fill with 0):'
-SELECT series_id, LIST(filled_value ORDER BY ts) AS values
+SELECT series_id, LIST(value ORDER BY ts) AS values
 FROM ts_fill_nulls_const_by('null_test', series_id, ts, value, 0)
 GROUP BY series_id ORDER BY series_id;
 
@@ -208,7 +208,7 @@ SELECT series_id, LIST(value ORDER BY ts) AS values FROM trend_test GROUP BY ser
 
 .print ''
 .print 'After ts_diff (first difference, removes linear trend):'
-SELECT series_id, LIST(ROUND(diff_value, 2) ORDER BY ts) AS values
+SELECT series_id, LIST(ROUND(value, 2) ORDER BY ts) AS values
 FROM ts_diff_by('trend_test', series_id, ts, value, 1)
 GROUP BY series_id;
 
@@ -249,11 +249,11 @@ SELECT * FROM (
 SELECT series_id, COUNT(*) AS n, LIST(value ORDER BY ts) AS values
 FROM messy_data GROUP BY series_id ORDER BY series_id;
 
--- Step 1: Fill NULLs (output has value_col column)
+-- Step 1: Fill NULLs (the value column is filled in place)
 .print ''
 .print 'Step 1 - After filling NULLs:'
 CREATE OR REPLACE TABLE step1 AS
-SELECT series_id, ts, filled_value AS value
+SELECT series_id, ts, value
 FROM ts_fill_nulls_forward_by('messy_data', series_id, ts, value);
 
 SELECT series_id, COUNT(*) AS n, LIST(value ORDER BY ts) AS values
@@ -384,7 +384,7 @@ SELECT * FROM (
 -- counted separately in structural_score, not gaps in the date grid.
 .print 'Per-series quality with ts_data_quality (detailed):'
 SELECT
-    unique_id,
+    series_id,
     ROUND(overall_score, 2) AS score,
     n_gaps,
     is_short,
@@ -502,7 +502,7 @@ SELECT * FROM (
 .print ''
 .print 'Per-group validation with ts_validate_timestamps (detailed):'
 SELECT
-    group_col AS series_id,
+    series_id,
     is_valid,
     n_expected,
     n_found,

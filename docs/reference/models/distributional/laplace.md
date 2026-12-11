@@ -75,7 +75,7 @@ Same shape as any `ts_forecast_by` call: `(group_col, forecast_step, ds, yhat, y
 |--------|------|-------------|
 | `group_col` | ANY | Series identifier |
 | `forecast_step` | INTEGER | 1..horizon |
-| `ds` | (same type as input) | Forecast timestamp, always named `ds` whatever the input date column is called (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
+| `<date_col>` | (same type as input) | Forecast timestamp, under the caller's date column name (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
 | `yhat` | DOUBLE | Point forecast — mean of the mixture |
 | `yhat_lower` / `yhat_upper` | DOUBLE | Prediction interval at `confidence_level` |
 | `model_name` | VARCHAR | Tagged variant + seasonal + batch_init state |

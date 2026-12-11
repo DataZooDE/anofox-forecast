@@ -139,8 +139,8 @@ SELECT * FROM ts_cv_forecast_by(
 SELECT
     product_id,
     fold_id,
-    ts_rmse(LIST(y ORDER BY date), LIST(yhat ORDER BY date)) AS rmse,
-    ts_mae(LIST(y ORDER BY date), LIST(yhat ORDER BY date))  AS mae
+    ts_rmse(LIST(quantity ORDER BY date), LIST(yhat ORDER BY date)) AS rmse,
+    ts_mae(LIST(quantity ORDER BY date), LIST(yhat ORDER BY date))  AS mae
 FROM cv_forecasts
 GROUP BY product_id, fold_id
 ORDER BY product_id, fold_id;

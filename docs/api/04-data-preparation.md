@@ -214,6 +214,13 @@ ts_drop_edge_zeros_by(source VARCHAR, group_col COLUMN, date_col COLUMN, value_c
 
 ## Missing Value Imputation
 
+The four `ts_fill_nulls_*_by` macros return every source column, in the source's order, with
+`value_col` filled **in place**: same name, position and type (since #332; earlier releases
+left `value_col` unchanged and added a `filled_value` column). Other columns pass through
+unchanged, so `SELECT *` is ready for forecasting. An integer `value_col` stays integer: the
+fill value is cast to it (a mean fill is rounded). `value_col` must be a column, not an
+expression.
+
 ### ts_fill_nulls_const_by
 
 Replaces NULL values with a constant.
@@ -431,6 +438,10 @@ ts_diff_by(source VARCHAR, group_col COLUMN, date_col COLUMN, value_col COLUMN, 
   `seasonal_lag := 2` to recover the lag-k behaviour `ts_diff_by` used before Phase 12
   (`diff_order=2` meant `y[t] - y[t-2]`, not true 2nd-order differencing).
 
+**Returns:** `<group_col>`, `<date_col>`, `<value_col>`: one row per input row, the
+differenced series under the value column's name (since #334; earlier releases called it
+`diff_value`).
+
 > **Breaking change (D-05):** Before Phase 12, `diff_order` meant a lag-k difference
 > (`y[t] - y[t-k]`), not iterative d-th order differencing. If you depended on the old lag
 > behaviour, pass the same value as `seasonal_lag` instead and set `diff_order := 1`.
@@ -499,6 +510,10 @@ ts_fill_unknown_by(
 | `'null'` | Set future values to NULL |
 | `'last_value'` | Use last known value before cutoff |
 | `'default'` | Use specified `fill_value` |
+
+**Returns:** `<group_col>`, `<date_col>`, `<value_col>` under the caller's names, with the
+input date type (since #334/#331; before, literally `group_col`, a `TIMESTAMP` `date_col` and
+`value_col`).
 
 **Example:**
 ```sql
@@ -587,12 +602,12 @@ ts_validate_timestamps_by(
 **Output Columns:**
 | Column | Type | Description |
 |--------|------|-------------|
-| `group_col` | ANY | Group identifier |
+| `<group_col>` | (same as input) | Group identifier, under the caller's column name |
 | `is_valid` | BOOLEAN | True if all timestamps found |
 | `n_expected` | BIGINT | Number of expected timestamps |
 | `n_found` | BIGINT | Number of timestamps found |
 | `n_missing` | BIGINT | Number of missing timestamps |
-| `missing_timestamps` | DATE[] | List of missing timestamps |
+| `missing_timestamps` | TIMESTAMP[] | List of missing timestamps |
 
 **Example:**
 ```sql

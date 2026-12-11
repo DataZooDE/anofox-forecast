@@ -12,6 +12,7 @@ require json
 
 statement ok
 CREATE TABLE cv_test AS
+SELECT series_id, date::DATE AS date, feature FROM (
 SELECT 'A' AS series_id, '2024-01-01'::DATE AS date, 10.0 AS feature
 UNION ALL SELECT 'A', '2024-01-02', 20.0
 UNION ALL SELECT 'A', '2024-01-03', 30.0
@@ -21,7 +22,7 @@ UNION ALL SELECT 'B', '2024-01-01', 100.0
 UNION ALL SELECT 'B', '2024-01-02', 200.0
 UNION ALL SELECT 'B', '2024-01-03', 300.0
 UNION ALL SELECT 'B', '2024-01-04', 400.0
-UNION ALL SELECT 'B', '2024-01-05', 500.0;
+UNION ALL SELECT 'B', '2024-01-05', 500.0);
 
 #######################################
 # ts_fill_unknown - last_value strategy (default)
@@ -35,9 +36,9 @@ SELECT COUNT(*) FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '20
 
 # Test last_value fills with last known value per series
 query TR
-SELECT group_col, value_col FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{})
-WHERE date_col > '2024-01-03'::TIMESTAMP
-ORDER BY group_col, date_col;
+SELECT series_id, feature FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{})
+WHERE date > '2024-01-03'::TIMESTAMP
+ORDER BY series_id, date;
 ----
 A	30.0
 A	30.0
@@ -46,9 +47,9 @@ B	300.0
 
 # Test known values unchanged
 query TR
-SELECT group_col, value_col FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{})
-WHERE date_col <= '2024-01-03'::TIMESTAMP
-ORDER BY group_col, date_col;
+SELECT series_id, feature FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{})
+WHERE date <= '2024-01-03'::TIMESTAMP
+ORDER BY series_id, date;
 ----
 A	10.0
 A	20.0
@@ -64,14 +65,14 @@ B	300.0
 # Test null strategy sets future values to NULL
 query I
 SELECT COUNT(*) FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{'strategy': 'null'})
-WHERE value_col IS NULL;
+WHERE feature IS NULL;
 ----
 4
 
 # Known values should not be NULL
 query I
 SELECT COUNT(*) FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{'strategy': 'null'})
-WHERE date_col <= '2024-01-03'::TIMESTAMP AND value_col IS NULL;
+WHERE date <= '2024-01-03'::TIMESTAMP AND feature IS NULL;
 ----
 0
 
@@ -81,9 +82,9 @@ WHERE date_col <= '2024-01-03'::TIMESTAMP AND value_col IS NULL;
 
 # Test default strategy with fill_value
 query TR
-SELECT group_col, value_col FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{'strategy': 'default', 'fill_value': '999.0'})
-WHERE date_col > '2024-01-03'::TIMESTAMP
-ORDER BY group_col, date_col;
+SELECT series_id, feature FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{'strategy': 'default', 'fill_value': '999.0'})
+WHERE date > '2024-01-03'::TIMESTAMP
+ORDER BY series_id, date;
 ----
 A	999.0
 A	999.0
@@ -92,8 +93,8 @@ B	999.0
 
 # Test default strategy with fill_value = 0
 query R
-SELECT SUM(value_col) FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{'strategy': 'default', 'fill_value': '0.0'})
-WHERE date_col > '2024-01-03'::TIMESTAMP;
+SELECT SUM(feature) FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-03'::DATE, MAP{'strategy': 'default', 'fill_value': '0.0'})
+WHERE date > '2024-01-03'::TIMESTAMP;
 ----
 0.0
 
@@ -104,14 +105,14 @@ WHERE date_col > '2024-01-03'::TIMESTAMP;
 # Test with cutoff at start (all values unknown with last_value - first value NULL since no prior known)
 query I
 SELECT COUNT(*) FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2023-12-31'::DATE, MAP{'strategy': 'null'})
-WHERE value_col IS NULL;
+WHERE feature IS NULL;
 ----
 10
 
 # Test with cutoff at end (all values known)
 query I
 SELECT COUNT(*) FROM ts_fill_unknown_by('cv_test', series_id, date, feature, '2024-01-05'::DATE, MAP{})
-WHERE value_col IS NOT NULL;
+WHERE feature IS NOT NULL;
 ----
 10
 

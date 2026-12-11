@@ -704,20 +704,20 @@ so every public forecast surface agrees on dates (not just values) for the same 
 |--------|------|-------------|
 | `<group_col>` | (same as input) | Series identifier, under the caller's column name |
 | `forecast_step` | INTEGER | Steps ahead of the last observation, `1` to `horizon` |
-| `ds` | (same type as input) | Forecast timestamp. Always named `ds`, whatever the input date column is called |
+| `<date_col>` | (same type as input) | Forecast timestamp, under the caller's date column name |
 | `yhat` | DOUBLE | Point forecast |
 | `yhat_lower` | DOUBLE | Lower prediction interval |
 | `yhat_upper` | DOUBLE | Upper prediction interval |
 | `model_name` | VARCHAR | Model used |
 | `level` | DOUBLE | Interval coverage as a fraction (`confidence_level`, e.g. `0.9`); `NULL` when the model returns no interval. Added in `2026.10.31` (#280); earlier builds end at `model_name` |
 
-The group column keeps the caller's name but the date column comes back as `ds`, so
-`SELECT month FROM ts_forecast_by('sales', product, month, ...)` is a binder error. Write
-`ds AS month` to get the input name back. `ts_forecast_ensemble_by` returns the same columns;
-`ts_forecast_panel_by` and `ts_forecast_var_by` keep the caller's date column name instead.
+The group and date columns keep the caller's names and types (since #334; before, the date
+came back as `ds`), so a forecast and its backtest from `ts_cv_forecast_by` share their key
+and date columns. `ts_forecast_ensemble_by`, `ts_forecast_exog_by` and `ts_forecast_panel_by`
+return the same names.
 
 ```sql
-SELECT product_id, forecast_step, ds AS date, yhat
+SELECT product_id, forecast_step, date, yhat
 FROM ts_forecast_by('sales', product_id, date, amount, 'Naive', 3, '1d')
 ORDER BY product_id, forecast_step;
 ```
@@ -762,10 +762,11 @@ Multi-series forecasting with exogenous variables. This is the **primary exogeno
 ts_forecast_exog_by(table_name, group_col, date_col, target_col, x_cols, future_table, future_date_col, future_x_cols, frequency, model, horizon, params?) → TABLE
 ```
 
-**Returns:** `id, forecast_step, date, yhat, yhat_lower, yhat_upper, model_name, ds, level`.
-`ds` (#280) holds the same value as `date`, under the name every other forecast uses; `level`
-is the interval coverage (`confidence_level`, default `0.9`), `NULL` without an interval. Both
-are appended after the existing columns, which are unchanged.
+**Returns:** `<group_col>, forecast_step, <date_col>, yhat, yhat_lower, yhat_upper, model_name, level`,
+the same shape as `ts_forecast_by`: key and date keep the caller's names, and the date keeps
+the input type (since #334/#331; before, the columns were `id`, a `TIMESTAMP` `date` and a
+duplicate `ds`). `level` is the interval coverage (`confidence_level`, default `0.9`), `NULL`
+without an interval.
 
 **Exog-capable models** — every model below routes through the crate's own
 exogenous-regressor support (`CalendarAnnotations` + `predict_with_exog_intervals`); there
@@ -875,7 +876,7 @@ ts_forecast_panel_by(
     frequency     VARCHAR,     -- '1d', '1h', '1mo', ...
     params        MAP{}        -- optional; see per-method params below
 ) → TABLE(group_col, forecast_step INT, date_col, yhat DOUBLE, model_name VARCHAR)
-  -- date_col keeps the caller's name and type (unlike ts_forecast_by, which returns ds)
+  -- date_col keeps the caller's name and type, as in ts_forecast_by
 ```
 
 ### Ragged panel handling
@@ -1173,10 +1174,10 @@ ts_forecast_ensemble_by(
     combination_method := '',  -- blend strategy; default '' = 'mean'
     seasonal_period := 0,      -- shared period for all members; 0 = non-seasonal
     confidence_level := 0.90   -- confidence level for the combined forecast's interval
-) → TABLE(group_col, forecast_step INT, ds, yhat DOUBLE,
+) → TABLE(group_col, forecast_step INT, date_col, yhat DOUBLE,
           yhat_lower DOUBLE, yhat_upper DOUBLE, model_name VARCHAR,
-          level DOUBLE)  -- ds = forecast date, input type, always named ds (as in ts_forecast_by);
-                         -- level = confidence_level, NULL without an interval (#280)
+          level DOUBLE)  -- date_col = forecast date, caller's name and input type (as in
+                         -- ts_forecast_by); level = confidence_level, NULL without an interval
 ```
 
 ### Parameters
@@ -1608,12 +1609,13 @@ ts_forecast_fitted_by(source, group_col, date_col, target_col, method, params :=
 ```
 
 - `ts_forecast_explain_long_by` returns one row per `(group, forecast_step, component)`:
-  `<group_col>, forecast_step, ds, component, value`, with `component` in `level`, `trend`,
-  `seasonal`, `residual` (absent components omitted). `ds` follows `ts_forecast_by`'s calendar
-  rule for `frequency`, so it joins to `ts_forecast_by` output on `(id, forecast_step, ds)`.
+  `<group_col>, forecast_step, <date_col>, component, value`, with `component` in `level`,
+  `trend`, `seasonal`, `residual` (absent components omitted). The date follows
+  `ts_forecast_by`'s calendar rule for `frequency`, so it joins to `ts_forecast_by` output on
+  key, `forecast_step` and date.
 - `ts_forecast_fitted_by` is the in-sample long form of `ts_forecast_agg`: one row per source
-  row, `<group_col>, <date_col>, y, fitted, residual, model_name` (the anofox contract `obs`
-  shape). `fitted`/`residual` are `NULL` where the model has none (NULL input, warm-up).
+  row, `<group_col>, <date_col>, <target_col>, fitted, residual, model_name` (the anofox
+  contract `obs` shape, under the caller's names). `fitted`/`residual` are `NULL` where the model has none (NULL input, warm-up).
 
 ```sql
 SELECT * FROM ts_forecast_explain_long_by('sales', product_id, ds, y, 'ETS', 12, '1mo',
@@ -1623,7 +1625,7 @@ SELECT * FROM ts_forecast_fitted_by('sales', product_id, ds, y, 'AutoETS');
 ```
 
 `ts_forecast` and `ts_forecast_agg` return lists; their long form is `ts_forecast_by` (one row
-per `id, forecast_step, ds`) for the horizon and `ts_forecast_fitted_by` for the in-sample part.
+per key, `forecast_step` and date) for the horizon and `ts_forecast_fitted_by` for the in-sample part.
 
 ---
 

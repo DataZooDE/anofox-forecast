@@ -43,7 +43,7 @@ FROM ts_data_quality_summary('wr05_mixed', id, ds, v, 10);
 query I
 SELECT abs(
     (SELECT avg_score FROM ts_data_quality_summary('wr05_mixed', id, ds, v, 10))
-    - (SELECT overall_score FROM ts_data_quality_by('wr05_mixed', id, ds, v, 10, NULL) WHERE unique_id = 'ok')
+    - (SELECT overall_score FROM ts_data_quality_by('wr05_mixed', id, ds, v, 10, NULL) WHERE id = 'ok')
 ) < 1e-9;
 ----
 true

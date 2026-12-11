@@ -88,9 +88,7 @@ SELECT
 #######################################
 # Forecast with NAIVE model
 #
-# ts_forecast_by's output date column is named `ds`, not `date` (Phase 18, 18-01, class
-# A). Aliased back to `date` at every SELECT site below to keep downstream joins/column
-# references in this file unchanged.
+# ts_forecast_by's output date column keeps the caller's name (`date`, #334).
 #######################################
 
 # Generate forecasts on calibration period using NAIVE
@@ -98,7 +96,7 @@ statement ok
 CREATE TABLE naive_calibration_forecasts AS
 SELECT
     series_id,
-    ds AS date,
+    date,
     forecast_step,
     yhat AS forecast
 FROM ts_forecast_by(
@@ -156,7 +154,7 @@ statement ok
 CREATE TABLE naive_validation_forecasts AS
 SELECT
     series_id,
-    ds AS date,
+    date,
     forecast_step,
     yhat AS forecast
 FROM ts_forecast_by(
@@ -220,7 +218,7 @@ statement ok
 CREATE TABLE snaive_calibration_forecasts AS
 SELECT
     series_id,
-    ds AS date,
+    date,
     forecast_step,
     yhat AS forecast
 FROM ts_forecast_by(
@@ -259,7 +257,7 @@ statement ok
 CREATE TABLE snaive_validation_forecasts AS
 SELECT
     series_id,
-    ds AS date,
+    date,
     forecast_step,
     yhat AS forecast
 FROM ts_forecast_by(

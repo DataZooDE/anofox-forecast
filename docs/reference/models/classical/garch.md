@@ -69,7 +69,7 @@ Series with fewer observations are **skipped** (emitted as zero rows) — not er
 |--------|------|-------------|
 | `group_col` | ANY | Series identifier |
 | `forecast_step` | INTEGER | Steps ahead of the last observation, `1` to `horizon` |
-| `ds` | (same type as input) | Forecast timestamp, always named `ds` whatever the input date column is called (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
+| `<date_col>` | (same type as input) | Forecast timestamp, under the caller's date column name (see [`ts_forecast_by` Returns](../../../api/07-forecasting.md#ts_forecast_by)) |
 | `yhat` | DOUBLE | Conditional **volatility** (std-dev = sqrt(variance)) |
 | `yhat_lower` / `yhat_upper` | DOUBLE | Crate `GARCH::predict_with_intervals` bounds (see caveat below) |
 | `model_name` | VARCHAR | `'GARCH(p,q)'` e.g. `'GARCH(1,1)'` |

@@ -137,11 +137,11 @@ FROM generate_series(1, 40) t(i);
 -- macro keeps the BOCPD output row-aligned under edge trimming, D-03).
 SELECT CASE WHEN (
     SELECT count(*) FROM ts_detect_changepoints('cp_leading_null', ds, val, NULL)
-    WHERE date_col IN (1, 2) AND is_changepoint IS NULL
+    WHERE ds IN (1, 2) AND is_changepoint IS NULL
 ) = 2
    AND (
     SELECT count(*) FROM ts_detect_changepoints('cp_leading_null', ds, val, NULL)
-    WHERE value_col IS NOT NULL AND is_changepoint IS NOT NULL
+    WHERE val IS NOT NULL AND is_changepoint IS NOT NULL
 ) = 38
 THEN 'PASS changepoints_macro_row_aligned_under_leading_nulls' ELSE error(
     'FAIL changepoints_macro_row_aligned_under_leading_nulls'
@@ -272,17 +272,17 @@ FROM range(12) t(i);
 -- EXTRACT(EPOCH FROM interval) || ' seconds' ...) 30-day-month epoch bound
 -- would drift this 12-step '1mo' forecast off the true month-ends. The
 -- Rust-backed _ts_future_dates must return exactly 12 rows, forecast_step
--- 1..12, with date = the k-th month-end after 2023-12-31 for every row, and
+-- 1..12, with ds = the k-th month-end after 2023-12-31 for every row, and
 -- no NULL yhat (RUST-09).
 SELECT CASE WHEN (
     SELECT count(*) = 12
        AND count(*) FILTER (WHERE yhat IS NULL) = 0
        AND list(forecast_step ORDER BY forecast_step) = [1,2,3,4,5,6,7,8,9,10,11,12]
-       AND list(date ORDER BY forecast_step) = [
-            TIMESTAMP '2024-01-31 00:00:00', TIMESTAMP '2024-02-29 00:00:00', TIMESTAMP '2024-03-31 00:00:00',
-            TIMESTAMP '2024-04-30 00:00:00', TIMESTAMP '2024-05-31 00:00:00', TIMESTAMP '2024-06-30 00:00:00',
-            TIMESTAMP '2024-07-31 00:00:00', TIMESTAMP '2024-08-31 00:00:00', TIMESTAMP '2024-09-30 00:00:00',
-            TIMESTAMP '2024-10-31 00:00:00', TIMESTAMP '2024-11-30 00:00:00', TIMESTAMP '2024-12-31 00:00:00'
+       AND list(ds ORDER BY forecast_step) = [
+            DATE '2024-01-31', DATE '2024-02-29', DATE '2024-03-31',
+            DATE '2024-04-30', DATE '2024-05-31', DATE '2024-06-30',
+            DATE '2024-07-31', DATE '2024-08-31', DATE '2024-09-30',
+            DATE '2024-10-31', DATE '2024-11-30', DATE '2024-12-31'
        ]
     FROM ts_forecast_exog_by(
         'exog_calendar_hist', id, ds, target, ['xreg1'],
@@ -310,7 +310,7 @@ FROM range(5) t(i);
 -- constant second derivative 2.0 for the last three rows, NULL for the first
 -- two (D-05/D-06).
 SELECT CASE WHEN (
-    SELECT list(diff_value ORDER BY ds) = [NULL, NULL, 2.0, 2.0, 2.0]
+    SELECT list(y ORDER BY ds) = [NULL, NULL, 2.0, 2.0, 2.0]
     FROM ts_diff_by('section7_diff', id, ds, y, 2)
 ) THEN 'PASS diff_by_dth_order_matches_numpy_diff_n2' ELSE error(
     'FAIL diff_by_dth_order_matches_numpy_diff_n2'
@@ -319,7 +319,7 @@ SELECT CASE WHEN (
 -- seasonal_lag := 2 recovers the old lag-k reading of the same quadratic
 -- series: y[t] - y[t-2] = [NULL, NULL, 8, 12, 16].
 SELECT CASE WHEN (
-    SELECT list(diff_value ORDER BY ds) = [NULL, NULL, 8.0, 12.0, 16.0]
+    SELECT list(y ORDER BY ds) = [NULL, NULL, 8.0, 12.0, 16.0]
     FROM ts_diff_by('section7_diff', id, ds, y, 1, seasonal_lag := 2)
 ) THEN 'PASS diff_by_seasonal_lag_recovers_old_lag_semantics' ELSE error(
     'FAIL diff_by_seasonal_lag_recovers_old_lag_semantics'
@@ -333,7 +333,7 @@ FROM (VALUES (0, 1.0), (1, NULL), (2, 3.0), (3, NULL), (4, 5.0)) t(i, v);
 -- call on the same ordered series (RUST-05): both dispatch to the same Rust
 -- fill_nulls_mean, so they must agree exactly.
 SELECT CASE WHEN (
-    SELECT list(filled_value ORDER BY ds) FROM ts_fill_nulls_mean_by('section7_fill', id, ds, y)
+    SELECT list(y ORDER BY ds) FROM ts_fill_nulls_mean_by('section7_fill', id, ds, y)
 ) = _ts_fill_nulls_mean([1.0, NULL, 3.0, NULL, 5.0]::DOUBLE[])
 THEN 'PASS fill_nulls_mean_by_equals_rust_fill_nulls_mean' ELSE error(
     'FAIL fill_nulls_mean_by_equals_rust_fill_nulls_mean'

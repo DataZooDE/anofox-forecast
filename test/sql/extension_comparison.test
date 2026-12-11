@@ -123,7 +123,7 @@ SELECT 'X' AS id, ('2023-01-01'::DATE + (i || ' day')::INTERVAL)::TIMESTAMP AS d
 FROM generate_series(0, 3) AS t(i);
 
 query I
-SELECT COUNT(*) FROM ts_diff_by('diff_test', id, date, val, 1) WHERE diff_value IS NOT NULL;
+SELECT COUNT(*) FROM ts_diff_by('diff_test', id, date, val, 1) WHERE val IS NOT NULL;
 ----
 3
 

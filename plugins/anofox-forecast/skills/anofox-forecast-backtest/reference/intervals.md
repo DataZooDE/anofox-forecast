@@ -19,12 +19,12 @@ Minimum calibration size: 9 residuals for `alpha` 0.1 symmetric, 19 asymmetric. 
 
 ## `ts_conformal_calibrate` / `ts_conformal_apply_by`
 
-`ts_conformal_calibrate(backtest_table, group_col, actual_col, forecast_col, params := …)` → one calibration row per group (or one pooled row with `group_col` `NULL`): `group_col, method, conformity_score, coverage, nominal_level, n_calibration, calibration_insufficient`.
-`ts_conformal_apply_by(forecast_table, group_col, date_col, forecast_col, calibration_table)` — the last argument is the calibration table's name. Each group uses its own row, else a pooled row if present. Output: `group_col, date_col, point, lower, upper, method, conformity_score, yhat, yhat_lower, yhat_upper, level` (= 1 − alpha); the key columns are literally named `group_col` / `date_col`, whatever the input names.
+`ts_conformal_calibrate(backtest_table, group_col, actual_col, forecast_col, params := …)` → one calibration row per group (or one pooled row with a `NULL` key): `<group_col>, method, conformity_score, coverage, nominal_level, n_calibration, calibration_insufficient`.
+`ts_conformal_apply_by(forecast_table, group_col, date_col, forecast_col, calibration_table)` — the last argument is the calibration table's name. Each group uses its own row, else a pooled row if present. The calibration table's key is its first column, whatever its name. Output: `<group_col>, <date_col>, point, lower, upper, method, conformity_score, yhat, yhat_lower, yhat_upper, level` (= 1 − alpha), key and date under the input names.
 
 ## `ts_conformal_by`
 
-`ts_conformal_by(backtest_results, group_col, date_col, actual_col, forecast_col, point_forecast_col, params := MAP{}, difficulty_col := NULL)` → one row per group and date with columns literally named `group_col`, `date_col`, `point`, `lower`, `upper`, then `yhat`, `yhat_lower`, `yhat_upper`, `level`. Rows are paired by date, never by sorting values.
+`ts_conformal_by(backtest_results, group_col, date_col, actual_col, forecast_col, point_forecast_col, params := MAP{}, difficulty_col := NULL)` → one row per group and date: `<group_col>`, `<date_col>` (input names), `point`, `lower`, `upper`, then `yhat`, `yhat_lower`, `yhat_upper`, `level`. Rows are paired by date, never by sorting values.
 
 ```sql
 SELECT * FROM ts_conformal_by('backtest', product_id, date, actual, forecast, forecast, params := {'alpha': 0.1});

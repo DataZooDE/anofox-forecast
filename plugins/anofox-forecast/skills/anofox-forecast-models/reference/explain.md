@@ -39,12 +39,12 @@ SELECT product_id, (decomposition).level, (decomposition).trend, (decomposition)
 FROM ts_forecast_explain_by('sales', product_id, ds, y, 'ETS', 12, {model: 'AAA', seasonal_period: 7});
 ```
 
-Long form for plotting, joinable to `ts_forecast_by` on group, `forecast_step`, `ds`:
-`ts_forecast_explain_long_by(source, group_col, date_col, target_col, method, horizon, frequency, params := MAP{})` → `<group_col>, forecast_step, ds, component, value`.
+Long form for plotting, joinable to `ts_forecast_by` on group, `forecast_step` and date:
+`ts_forecast_explain_long_by(source, group_col, date_col, target_col, method, horizon, frequency, params := MAP{})` → `<group_col>, forecast_step, <date_col>, component, value`.
 
 ## `ts_forecast_fitted_by` — in-sample fit and residuals
 
-`ts_forecast_fitted_by(source, group_col, date_col, target_col, method, params := MAP{})` → one row per source row: `<group_col>, <date_col>, y, fitted, residual, model_name`. Feed `residual` to the residual tests (eda skill).
+`ts_forecast_fitted_by(source, group_col, date_col, target_col, method, params := MAP{})` → one row per source row: `<group_col>, <date_col>, <target_col>, fitted, residual, model_name`. Feed `residual` to the residual tests (eda skill).
 
 ```sql
 SELECT * FROM ts_forecast_fitted_by('sales', product_id, ds, y, 'AutoETS', params := {seasonal_period: 7})

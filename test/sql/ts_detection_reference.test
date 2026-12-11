@@ -928,12 +928,12 @@ SELECT 'a' AS id, DATE '2024-01-01' + INTERVAL (i) DAY AS ds, v
 FROM (SELECT unnest(range(5)) AS i, unnest([NULL, 1.0, NULL, 3.0, NULL]) AS v);
 
 query I
-SELECT list(filled_value ORDER BY ds) FROM ts_fill_nulls_forward_by('edge_null_t', id, ds, v);
+SELECT list(v ORDER BY ds) FROM ts_fill_nulls_forward_by('edge_null_t', id, ds, v);
 ----
 [NULL, 1.0, 1.0, 3.0, 3.0]
 
 query I
-SELECT list(filled_value ORDER BY ds) FROM ts_fill_nulls_backward_by('edge_null_t', id, ds, v);
+SELECT list(v ORDER BY ds) FROM ts_fill_nulls_backward_by('edge_null_t', id, ds, v);
 ----
 [1.0, 1.0, 3.0, 3.0, NULL]
 

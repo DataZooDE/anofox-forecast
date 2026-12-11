@@ -42,16 +42,16 @@ SELECT SUM(is_valid::INT) FROM ts_validate_timestamps_by('validation_test', seri
 
 # Test series A is invalid when checking dates it's missing
 query TI
-SELECT group_col, is_valid::INT FROM ts_validate_timestamps_by('validation_test', series_id, date, ['2024-01-02'::DATE, '2024-01-03'::DATE, '2024-01-04'::DATE])
-ORDER BY group_col;
+SELECT series_id, is_valid::INT FROM ts_validate_timestamps_by('validation_test', series_id, date, ['2024-01-02'::DATE, '2024-01-03'::DATE, '2024-01-04'::DATE])
+ORDER BY series_id;
 ----
 A	0
 B	1
 
 # Test missing count is correct
 query TI
-SELECT group_col, n_missing FROM ts_validate_timestamps_by('validation_test', series_id, date, ['2024-01-02'::DATE, '2024-01-03'::DATE, '2024-01-04'::DATE])
-ORDER BY group_col;
+SELECT series_id, n_missing FROM ts_validate_timestamps_by('validation_test', series_id, date, ['2024-01-02'::DATE, '2024-01-03'::DATE, '2024-01-04'::DATE])
+ORDER BY series_id;
 ----
 A	1
 B	0
@@ -64,8 +64,8 @@ SELECT DISTINCT n_expected FROM ts_validate_timestamps_by('validation_test', ser
 
 # Test n_found is correct for each group
 query TI
-SELECT group_col, n_found FROM ts_validate_timestamps_by('validation_test', series_id, date, ['2024-01-02'::DATE, '2024-01-03'::DATE, '2024-01-04'::DATE])
-ORDER BY group_col;
+SELECT series_id, n_found FROM ts_validate_timestamps_by('validation_test', series_id, date, ['2024-01-02'::DATE, '2024-01-03'::DATE, '2024-01-04'::DATE])
+ORDER BY series_id;
 ----
 A	2
 B	3
