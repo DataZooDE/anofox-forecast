@@ -303,11 +303,15 @@ WHERE date_col >= _first_nz AND date_col <= _last_nz
 R"(
 -- #332: the value column itself is filled, in place, keeping its name and type; every
 -- other column passes through. alias() is the column name, so the CASE is constant per column.
+-- The union sits in a subquery: DuckDB 1.5 cannot ORDER BY an expression group_col
+-- directly on a UNION.
+SELECT * FROM (
 SELECT * FROM query_table(source::VARCHAR) WHERE false
 UNION ALL
 SELECT COALESCE(COLUMNS(*), CASE WHEN alias(COLUMNS(*)) = alias(value_col)
                                  THEN cast_to_type(fill_value, COLUMNS(*)) END)
 FROM query_table(source::VARCHAR)
+)
 ORDER BY group_col, date_col
 )",
     "Fills NULL values in each group's time series with a constant value.",
@@ -321,11 +325,15 @@ ORDER BY group_col, date_col
 R"(
 -- #332: the value column itself is filled, in place, keeping its name and type; every
 -- other column passes through. alias() is the column name, so the CASE is constant per column.
+-- The union sits in a subquery: DuckDB 1.5 cannot ORDER BY an expression group_col
+-- directly on a UNION.
+SELECT * FROM (
 SELECT * FROM query_table(source::VARCHAR) WHERE false
 UNION ALL
 SELECT COALESCE(COLUMNS(*), CASE WHEN alias(COLUMNS(*)) = alias(value_col)
                                  THEN cast_to_type(LAG(value_col IGNORE NULLS) OVER (PARTITION BY group_col ORDER BY date_col), COLUMNS(*)) END)
 FROM query_table(source::VARCHAR)
+)
 ORDER BY group_col, date_col
 )",
     "Forward-fills NULL values in each group's time series using the last known value.",
@@ -339,11 +347,15 @@ ORDER BY group_col, date_col
 R"(
 -- #332: the value column itself is filled, in place, keeping its name and type; every
 -- other column passes through. alias() is the column name, so the CASE is constant per column.
+-- The union sits in a subquery: DuckDB 1.5 cannot ORDER BY an expression group_col
+-- directly on a UNION.
+SELECT * FROM (
 SELECT * FROM query_table(source::VARCHAR) WHERE false
 UNION ALL
 SELECT COALESCE(COLUMNS(*), CASE WHEN alias(COLUMNS(*)) = alias(value_col)
                                  THEN cast_to_type(LEAD(value_col IGNORE NULLS) OVER (PARTITION BY group_col ORDER BY date_col), COLUMNS(*)) END)
 FROM query_table(source::VARCHAR)
+)
 ORDER BY group_col, date_col
 )",
     "Backward-fills NULL values in each group's time series using the next known value.",
@@ -380,12 +392,14 @@ _joined AS (
 )
 -- #332: value_col is replaced by the filled series (NaN filled too), in place, keeping its
 -- name and type; alias() is the column name, so the CASE is constant per column.
+SELECT * FROM (
 SELECT * FROM query_table(source::VARCHAR) WHERE false
 UNION ALL
 SELECT CASE WHEN alias(COLUMNS(* EXCLUDE (__ts_fill))) = alias(value_col)
             THEN cast_to_type(__ts_fill, COLUMNS(* EXCLUDE (__ts_fill)))
             ELSE COLUMNS(* EXCLUDE (__ts_fill)) END
 FROM _joined
+)
 ORDER BY group_col, date_col
 )",
     "Fills NULL values in each group's time series with the group mean, computed in Rust "
