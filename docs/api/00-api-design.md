@@ -127,6 +127,20 @@ For table macros operating on time series:
 5. Operation-specific parameters
 6. `params` - MAP or STRUCT for optional configuration
 
+Column parameters must name a column of `source`, not an expression: the macros refer to
+`group_col` more than once, so an expression such as `store || '-' || region` fails with
+`Binder Error: Referenced column "store" not found`. Build the key in a table first (or
+with `ts_combine_keys` for hierarchies) and pass that column:
+
+```sql
+CREATE OR REPLACE TABLE sales_keyed AS
+SELECT store || '-' || region AS series, day, units
+FROM (SELECT 'S1' AS store, 'R1' AS region, DATE '2024-01-01' + i::INT AS day, i::DOUBLE AS units
+      FROM range(30) t(i));
+
+SELECT series, length, mean FROM ts_stats('sales_keyed', series, day, units, '1d');
+```
+
 ### Params Convention
 
 `params` is a STRUCT or a MAP. **STRUCT is the recommended form**: values keep their own
