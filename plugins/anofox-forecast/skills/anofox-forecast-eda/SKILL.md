@@ -6,13 +6,13 @@ description: >
   seasonality strength, intermittency), score data quality, test
   stationarity (ADF, KPSS), check whether model residuals are white noise,
   or extract tsfresh-style features for machine learning.
-version: 2026.11.26
+version: 2026.12.11
 user-invocable: false
 ---
 
 # anofox_forecast — profiling, quality, diagnostics, features
 
-**Extension:** `anofox_forecast` v2026.11.26 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
+**Extension:** `anofox_forecast` v2026.12.11 (Rust crate `anofox-forecast` v0.23.0) | **DuckDB:** v2.0.0 / v1.5.6 | every `ts_*` name also exists as `anofox_fcst_ts_*`
 
 A typical job: profile and score every series → drop or fix the weak ones (data-prep skill) → check stationarity where the model needs it → after forecasting, test the residuals. Table functions (`ts_stats`, `ts_data_quality`, `*_by`) are called in `FROM` with `source` as a table name string; `*_agg` aggregates take `(date, value)` directly, never `LIST(...)`. The diagnostics need the `json` extension; if it does not load by itself: `SET autoinstall_known_extensions = 1; SET autoload_known_extensions = 1;`.
 
