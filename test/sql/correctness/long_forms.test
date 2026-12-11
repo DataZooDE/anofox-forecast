@@ -138,7 +138,7 @@ CREATE TABLE lf_q AS SELECT id AS "series id", ds AS "the date", y AS "y value" 
 query I
 SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_detect_peaks_long_by('lf_q', "series id", "the date", "y value"));
 ----
-series id,the date,kind,value,prominence
+series id,the date,kind,value,prominence,id,ds
 
 statement ok
 CREATE VIEW lf_v AS SELECT * FROM lf WHERE id = 'A' UNION ALL SELECT * FROM lf WHERE id = 'B';

@@ -99,7 +99,7 @@ FROM range(3) t(i), (VALUES ('A'), ('B')) v(g);
 query I
 SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_conformal_by('pc_bt', g, ds, actual, forecast, point, params := {'alpha': 0.1}));
 ----
-group_col,date_col,point,lower,upper,coverage,nominal_level,conformity_score,n_calibration,calibration_insufficient,method,yhat,yhat_lower,yhat_upper,level
+group_col,date_col,point,lower,upper,coverage,nominal_level,conformity_score,n_calibration,calibration_insufficient,method,yhat,yhat_lower,yhat_upper,level,id,ds
 
 query IIII
 SELECT count(*), bool_and(yhat = point AND yhat_lower = lower AND yhat_upper = upper),

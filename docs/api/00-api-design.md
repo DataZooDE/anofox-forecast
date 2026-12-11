@@ -334,8 +334,32 @@ FROM duckdb_functions()
 WHERE tags['anofox.contract'] IS NOT NULL AND tags['anofox.family'] = 'forecast';
 ```
 
-Not tagged yet: the conformal outputs (`ts_conformal_by`, `ts_conformal_apply_by`) carry
-`yhat`/`yhat_lower`/`yhat_upper`/`level` but their date column is literally named `date_col`.
+**Key columns.** Every result with one row per series (and date) ends with the contract
+keys `id` (series) and `ds` (date), added only when the result does not already have them.
+The caller's own column names stay as they were, so `ts_cv_forecast_by` returns both
+`day` and `ds` for a date column called `day`, and a forecast joins its backtest with
+`USING (id)`. Producers: the `prediction`, `obs`, `events` and `decomposition` producers
+above, `ts_detect_changepoints_by`, the conformal functions (`ts_conformal_by`,
+`ts_conformal_apply_by`; `ts_conformal_calibrate` gets `id`) and `ts_data_quality` /
+`ts_data_quality_by` (`id`). `ts_cv_folds_by` keeps the caller's names only.
+
+```sql
+CREATE OR REPLACE TABLE shop AS
+SELECT store, DATE '2024-01-01' + i::INT AS day, 10 + 3 * sin(2 * pi() * i / 7) AS units
+FROM range(56) t(i), (VALUES ('S1'), ('S2')) v(store);
+CREATE OR REPLACE TABLE folds AS SELECT * FROM ts_cv_folds_by('shop', store, day, units, 2, 7);
+CREATE OR REPLACE TABLE bt AS SELECT * FROM ts_cv_forecast_by('folds', store, day, units, 'Naive', MAP{});
+CREATE OR REPLACE TABLE fc AS SELECT * FROM ts_forecast_by('shop', store, day, units, 'Naive', 7, '1d');
+CREATE OR REPLACE TABLE cal AS SELECT * FROM ts_conformal_calibrate('bt', store, y, yhat);
+
+-- the same id / ds keys on the backtest, the forecast and the intervals
+SELECT id, ds, yhat, yhat_lower, yhat_upper
+FROM ts_conformal_apply_by('fc', store, ds, yhat, 'cal')
+ORDER BY id, ds;
+```
+
+The conformal outputs are not tagged as `prediction` producers: their first two columns
+are still literally named `group_col` / `date_col`.
 Each tagged producer's required columns are pinned in `test/sql/correctness/contract.test`.
 
 ---

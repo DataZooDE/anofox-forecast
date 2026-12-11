@@ -226,7 +226,7 @@ CROSS JOIN (SELECT UNNEST(['A', 'B']) AS series_id) s;
 
 # Test calibration returns the expected columns: group_col, method,
 # conformity_score, coverage, nominal_level, n_calibration,
-# calibration_insufficient (7, not the pre-Phase-16 3)
+# calibration_insufficient (7, not the pre-Phase-16 3), and the contract key id (#279)
 query I
 SELECT COUNT(*) FROM (
     DESCRIBE SELECT * FROM ts_conformal_calibrate(
@@ -234,7 +234,7 @@ SELECT COUNT(*) FROM (
     )
 );
 ----
-7
+8
 
 # Calibration should return a positive conformity score for EVERY group
 # (one row per group_col value by default, D-03)

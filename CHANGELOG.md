@@ -10,6 +10,25 @@ use the semver numbering this project started with.
 
 ## [Unreleased]
 
+### Added
+
+- **Shared key columns `id` and `ds` on every per-series result (#279).** Output column
+  names used to differ by function: `ts_forecast_by` returned the caller's group column
+  and `ds`, `ts_cv_forecast_by` the caller's group and date names, `ts_forecast_exog_by`
+  `id`, `date` and `ds`, the conformal functions literal `group_col` / `date_col`, and
+  `ts_data_quality` `unique_id`. Every result with one row per series (and date) now also
+  ends with the integration-contract keys `id` (series) and `ds` (date), so backtests,
+  forecasts and intervals join and order on the same names whatever the caller called
+  the columns. Additive only: no column is renamed or removed, and a result that already
+  has `id` / `ds` (callers using those names) gains nothing. Applies to
+  `ts_forecast_by`, `ts_forecast_ensemble_by`, `ts_forecast_panel_by`,
+  `ts_forecast_var_by`, `ts_cv_forecast_by`, `ts_conformal_by`, `ts_conformal_apply_by`,
+  `ts_conformal_calibrate` (`id`), `ts_forecast_fitted_by`, `ts_forecast_explain_long_by`,
+  `ts_mstl_decomposition_long_by`, `ts_detrend_long_by`, `ts_detect_changepoints_by`,
+  `ts_detect_changepoints_events_by`, `ts_detect_peaks_long_by` and
+  `ts_data_quality` / `ts_data_quality_by` (`id`). `ts_cv_folds_by` is unchanged: its
+  folds table keeps the caller's names and its size.
+
 ## [2026.11.26] - 2026-11-26 — forecasting with given model parameters
 
 ### Added

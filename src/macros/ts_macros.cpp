@@ -3085,11 +3085,58 @@ GROUP BY group_col
 };
 // clang-format on
 
+// Contract keys (#279): every result with one row per series (and date) also carries the
+// integration-contract key columns `id` (series) and `ds` (date), so downstream SQL can
+// join and order on the same names whatever the producer or the caller's column names.
+// Additive only: struct_update adds a key as a trailing column when the output lacks it
+// and is a no-op when it already holds that column, so no existing column is renamed or
+// removed and callers who already use id / ds see no change. Keys are taken by position,
+// so a group_col passed as an expression keeps working.
+struct ContractKeys {
+    const char *name;
+    const char *keys;     // struct_update arguments over the row struct _r
+    const char *order_by; // re-applied ordering when the body ends with ORDER BY, else nullptr
+};
+
+static const ContractKeys contract_keys[] = {
+    {"ts_forecast_by", "id := struct_extract_at(_r, 1)", nullptr},
+    {"ts_forecast_ensemble_by", "id := struct_extract_at(_r, 1)", nullptr},
+    {"ts_forecast_panel_by", "id := struct_extract_at(_r, 1), ds := struct_extract_at(_r, 3)", nullptr},
+    {"ts_forecast_var_by", "ds := struct_extract_at(_r, 3)", nullptr},
+    {"ts_cv_forecast_by", "id := struct_extract_at(_r, 2), ds := struct_extract_at(_r, 3)", "1, 2, 3"},
+    {"ts_conformal_by", "id := struct_extract_at(_r, 1), ds := struct_extract_at(_r, 2)", nullptr},
+    {"ts_conformal_apply_by", "id := struct_extract_at(_r, 1), ds := struct_extract_at(_r, 2)", nullptr},
+    {"ts_conformal_calibrate", "id := struct_extract_at(_r, 1)", nullptr},
+    {"ts_forecast_fitted_by", "id := struct_extract_at(_r, 1), ds := struct_extract_at(_r, 2)", nullptr},
+    {"ts_forecast_explain_long_by", "id := struct_extract_at(_r, 1)", nullptr},
+    {"ts_mstl_decomposition_long_by", "id := struct_extract_at(_r, 1), ds := struct_extract_at(_r, 2)", nullptr},
+    {"ts_detrend_long_by", "id := struct_extract_at(_r, 1), ds := struct_extract_at(_r, 2)", nullptr},
+    {"ts_detect_changepoints_by", "id := struct_extract_at(_r, 1), ds := struct_extract_at(_r, 2)", nullptr},
+    {"ts_detect_changepoints_events_by", "id := struct_extract_at(_r, 1), ds := struct_extract_at(_r, 2)", nullptr},
+    {"ts_detect_peaks_long_by", "id := struct_extract_at(_r, 1), ds := struct_extract_at(_r, 2)", nullptr},
+    {"ts_data_quality", "id := struct_extract_at(_r, 1)", nullptr},
+    {"ts_data_quality_by", "id := struct_extract_at(_r, 1)", nullptr},
+    {nullptr, nullptr, nullptr}};
+
+static string WithContractKeys(const TsTableMacro &macro_def) {
+    for (idx_t i = 0; contract_keys[i].name != nullptr; i++) {
+        if (StringUtil::CIEquals(contract_keys[i].name, macro_def.name)) {
+            string sql = "SELECT unnest(struct_update(_r, " + string(contract_keys[i].keys) + "))\nFROM (\n" +
+                         string(macro_def.macro) + "\n) _r";
+            if (contract_keys[i].order_by) {
+                sql += "\nORDER BY " + string(contract_keys[i].order_by);
+            }
+            return sql;
+        }
+    }
+    return macro_def.macro;
+}
+
 // Helper function to create a table macro from the definition
 static unique_ptr<CreateMacroInfo> CreateTableMacro(const TsTableMacro &macro_def) {
     // Parse the SQL
     auto parser = MakeParser();
-    parser.ParseQuery(macro_def.macro);
+    parser.ParseQuery(WithContractKeys(macro_def));
     if (parser.statements.size() != 1 || parser.statements[0]->type != StatementType::SELECT_STATEMENT) {
         throw InternalException("Expected a single select statement in CreateTableMacro");
     }

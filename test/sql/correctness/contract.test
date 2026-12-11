@@ -189,3 +189,127 @@ DROP TABLE ct_fut;
 
 statement ok
 DROP TABLE ct;
+
+# ---------------------------------------------------------------------------
+# Contract keys with the caller's own column names (#279): every result with one
+# row per series (and date) also carries id and ds, appended only where missing.
+# The inputs above use id/ds themselves, which hid that cv_forecast_by kept the
+# caller's date name, the conformal outputs used literal group_col/date_col and
+# ts_data_quality used unique_id.
+# ---------------------------------------------------------------------------
+
+statement ok
+CREATE TABLE ck AS
+SELECT store, DATE '2024-01-01' + i::INT AS day,
+       10 + 3 * sin(2 * pi() * i / 7) + 0.05 * i AS units
+FROM range(56) t(i), (VALUES ('S1'), ('S2'), ('S3')) v(store);
+
+statement ok
+CREATE TABLE ck_folds AS SELECT * FROM ts_cv_folds_by('ck', store, day, units, 2, 7);
+
+statement ok
+CREATE TABLE ck_cv AS SELECT * FROM ts_cv_forecast_by('ck_folds', store, day, units, 'Naive', MAP{});
+
+statement ok
+CREATE TABLE ck_fc AS SELECT * FROM ts_forecast_by('ck', store, day, units, 'Naive', 7, '1d');
+
+statement ok
+CREATE TABLE ck_cal AS SELECT * FROM ts_conformal_calibrate('ck_cv', store, y, yhat);
+
+# The existing columns keep their names and order; id/ds are trailing additions.
+query I
+SELECT string_agg(column_name, ',') FROM (DESCRIBE ck_fc);
+----
+store,forecast_step,ds,yhat,yhat_lower,yhat_upper,model_name,level,id
+
+query I
+SELECT string_agg(column_name, ',') FROM (DESCRIBE ck_cv);
+----
+fold_id,store,day,y,split,yhat,yhat_lower,yhat_upper,model_name,level,id,ds
+
+# Every producer has both keys.
+query I
+SELECT count(*) FROM (
+    SELECT 'forecast' f, list(column_name) c FROM (DESCRIBE ck_fc)
+    UNION ALL SELECT 'ensemble', list(column_name) FROM (DESCRIBE SELECT * FROM ts_forecast_ensemble_by('ck', store, day, units, ['Naive', 'SES'], 7, '1d'))
+    UNION ALL SELECT 'panel', list(column_name) FROM (DESCRIBE SELECT * FROM ts_forecast_panel_by('ck', store, day, units, 'GlobalTheta', 7, '1d'))
+    UNION ALL SELECT 'cv', list(column_name) FROM (DESCRIBE ck_cv)
+    UNION ALL SELECT 'conformal', list(column_name) FROM (DESCRIBE SELECT * FROM ts_conformal_by('ck_cv', store, day, y, yhat, yhat))
+    UNION ALL SELECT 'apply', list(column_name) FROM (DESCRIBE SELECT * FROM ts_conformal_apply_by('ck_fc', store, ds, yhat, 'ck_cal'))
+    UNION ALL SELECT 'fitted', list(column_name) FROM (DESCRIBE SELECT * FROM ts_forecast_fitted_by('ck', store, day, units, 'Naive'))
+    UNION ALL SELECT 'explain', list(column_name) FROM (DESCRIBE SELECT * FROM ts_forecast_explain_long_by('ck', store, day, units, 'ETS', 3, '1d', params := MAP{'model': 'AAN'}))
+    UNION ALL SELECT 'mstl', list(column_name) FROM (DESCRIBE SELECT * FROM ts_mstl_decomposition_long_by('ck', store, day, units, MAP{'seasonal_periods': '[7]'}))
+    UNION ALL SELECT 'detrend', list(column_name) FROM (DESCRIBE SELECT * FROM ts_detrend_long_by('ck', store, day, units))
+    UNION ALL SELECT 'cp', list(column_name) FROM (DESCRIBE SELECT * FROM ts_detect_changepoints_by('ck', store, day, units, MAP{}))
+    UNION ALL SELECT 'events', list(column_name) FROM (DESCRIBE SELECT * FROM ts_detect_changepoints_events_by('ck', store, day, units))
+    UNION ALL SELECT 'peaks', list(column_name) FROM (DESCRIBE SELECT * FROM ts_detect_peaks_long_by('ck', store, day, units))
+) WHERE NOT list_has_all(c, ['id', 'ds']);
+----
+0
+
+query II
+SELECT list_contains(list(column_name), 'id'), list_contains(list(column_name), 'unique_id')
+FROM (DESCRIBE SELECT * FROM ts_data_quality('ck', store, day, units, 14, '1d'));
+----
+true	true
+
+query I
+SELECT list_contains(list(column_name), 'id') FROM (DESCRIBE ck_cal);
+----
+true
+
+# The keys hold the series and date values.
+query II
+SELECT count(*) FILTER (id IS DISTINCT FROM store), count(*) FILTER (ds IS DISTINCT FROM day) FROM ck_cv;
+----
+0	0
+
+query I
+SELECT count(*) FROM ts_conformal_apply_by('ck_fc', store, ds, yhat, 'ck_cal') WHERE id IS DISTINCT FROM group_col OR ds IS DISTINCT FROM date_col;
+----
+0
+
+# One-step join of a backtest and a forecast on the shared keys.
+query I
+SELECT count(*) > 0 FROM ck_cv c JOIN ck_fc f USING (id);
+----
+true
+
+# Quoted names with spaces: the keys are taken by position, not by name.
+statement ok
+CREATE TABLE ck_q AS SELECT store AS "the store", day AS "the day", units AS "the units" FROM ck;
+
+query I
+SELECT count(*) FROM ts_forecast_by('ck_q', "the store", "the day", "the units", 'Naive', 3, '1d') WHERE id IS DISTINCT FROM "the store";
+----
+0
+
+statement ok
+DROP TABLE ck_q;
+
+# Callers already using id/ds get no extra or duplicate columns.
+statement ok
+CREATE TABLE ct2 AS SELECT 'A' AS id, DATE '2024-01-01' + i::INT AS ds, i::DOUBLE AS y FROM range(20) t(i);
+
+query I
+SELECT string_agg(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_forecast_by('ct2', id, ds, y, 'Naive', 3, '1d'));
+----
+id,forecast_step,ds,yhat,yhat_lower,yhat_upper,model_name,level
+
+statement ok
+DROP TABLE ct2;
+
+statement ok
+DROP TABLE ck_cal;
+
+statement ok
+DROP TABLE ck_fc;
+
+statement ok
+DROP TABLE ck_cv;
+
+statement ok
+DROP TABLE ck_folds;
+
+statement ok
+DROP TABLE ck;

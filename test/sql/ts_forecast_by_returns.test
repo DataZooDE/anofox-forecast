@@ -28,6 +28,7 @@ yhat_lower	DOUBLE
 yhat_upper	DOUBLE
 model_name	VARCHAR
 level	DOUBLE
+id	VARCHAR
 
 # The caller's date column name is not kept ...
 statement error
@@ -57,7 +58,7 @@ TIMESTAMP
 query T
 SELECT string_agg(column_name || ':' || column_type, ',') FROM (DESCRIBE SELECT * FROM ts_forecast_ensemble_by('sales', product, month, revenue, ['Naive', 'SES'], 3, '1mo'));
 ----
-product:VARCHAR,forecast_step:INTEGER,ds:DATE,yhat:DOUBLE,yhat_lower:DOUBLE,yhat_upper:DOUBLE,model_name:VARCHAR,level:DOUBLE
+product:VARCHAR,forecast_step:INTEGER,ds:DATE,yhat:DOUBLE,yhat_lower:DOUBLE,yhat_upper:DOUBLE,model_name:VARCHAR,level:DOUBLE,id:VARCHAR
 
 # ---------------------------------------------------------------------------
 # ts_forecast_panel_by: the exception -- keeps the caller's date name and type
@@ -71,4 +72,4 @@ FROM range(36) t(i), range(3) s(p);
 query T
 SELECT string_agg(column_name || ':' || column_type, ',') FROM (DESCRIBE SELECT * FROM ts_forecast_panel_by('panel', product, month, revenue, 'GlobalTheta', 3, '1mo', MAP{}));
 ----
-product:VARCHAR,forecast_step:INTEGER,month:DATE,yhat:DOUBLE,model_name:VARCHAR
+product:VARCHAR,forecast_step:INTEGER,month:DATE,yhat:DOUBLE,model_name:VARCHAR,id:VARCHAR,ds:DATE

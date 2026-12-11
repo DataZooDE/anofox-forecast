@@ -207,7 +207,7 @@ true
 query I
 SELECT STRING_AGG(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_conformal_calibrate('cbt', g, actual, forecast) LIMIT 0);
 ----
-group_col,method,conformity_score,coverage,nominal_level,n_calibration,calibration_insufficient
+group_col,method,conformity_score,coverage,nominal_level,n_calibration,calibration_insufficient,id
 
 # --- asymmetric is rejected: two margins cannot collapse into one score ---
 statement error
@@ -267,7 +267,7 @@ true
 query I
 SELECT STRING_AGG(column_name, ',') FROM (DESCRIBE SELECT * FROM ts_conformal_apply_by('cfut', g, ds, fc, 'cal_by_group') LIMIT 0);
 ----
-group_col,date_col,point,lower,upper,method,conformity_score,yhat,yhat_lower,yhat_upper,level
+group_col,date_col,point,lower,upper,method,conformity_score,yhat,yhat_lower,yhat_upper,level,id,ds
 
 # =============================================================================
 # 16-01 ts_interval_width_by
