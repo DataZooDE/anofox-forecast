@@ -1,0 +1,440 @@
+# name: test/sql/correctness/expression_group_col.test
+# description: every _by macro accepts an expression as its group column and returns the
+#   same rows as with that key materialised as a column (the expression is evaluated once,
+#   in the source's scope). ts_cv_hydrate_by reads its folds by position and evaluates
+#   the expression on the source only, so folds built with the same expression work.
+# group: [sql]
+
+require anofox_forecast
+
+require json
+
+statement ok
+CREATE TABLE d AS SELECT 'S'||s AS store, 'R' AS region, DATE '2025-01-01'+i::INT AS day,
+  50+10*s+0.1*i+8*sin(2*pi()*i/7)+((i*7+s*13)%11-5)*0.8 AS units,
+  (i%10<2)::DOUBLE AS promo, CASE WHEN i%9=4 THEN NULL ELSE i%3 END::DOUBLE AS spotty
+FROM range(60) t(i), range(1,4) u(s);
+
+statement ok
+CREATE TABLE dk AS SELECT store||'-'||region AS series, * FROM d;
+
+statement ok
+CREATE TABLE fut AS SELECT 'S'||s AS store, 'R' AS region, DATE '2025-01-01'+(60+i)::INT AS day, (i%10<2)::DOUBLE AS promo FROM range(7) t(i), range(1,4) u(s);
+
+statement ok
+CREATE TABLE futk AS SELECT store||'-'||region AS series, * FROM fut;
+
+statement ok
+CREATE TABLE folds AS SELECT f.*, 'R' AS region FROM ts_cv_folds_by('d', store, day, units, 2, 7, MAP{}) f;
+
+statement ok
+CREATE TABLE foldsk AS SELECT store||'-'||region AS series, * FROM folds;
+
+statement ok
+CREATE TABLE cvr AS SELECT c.*, 'R' AS region FROM ts_cv_forecast_by('folds', store, day, units, 'Naive', MAP{}) c;
+
+statement ok
+CREATE TABLE cvrk AS SELECT store||'-'||region AS series, * FROM cvr;
+
+statement ok
+CREATE TABLE fcr AS SELECT f.*, 'R' AS region FROM ts_forecast_by('d', store, day, units, 'Naive', 7, '1d') f;
+
+statement ok
+CREATE TABLE fcrk AS SELECT store||'-'||region AS series, * FROM fcr;
+
+statement ok
+CREATE TABLE cal_plain AS SELECT * FROM ts_conformal_calibrate('cvr', store, y, yhat);
+
+statement ok
+CREATE TABLE cal_key AS SELECT * FROM ts_conformal_calibrate('cvrk', series, y, yhat);
+
+statement ok
+CREATE TABLE ivr AS SELECT store, region, ds, yhat - 1 AS lo, yhat + 1 AS up FROM fcr;
+
+statement ok
+CREATE TABLE ivrk AS SELECT store||'-'||region AS series, * FROM ivr;
+
+# ts_adf_by
+query II
+SELECT (SELECT count(*) FROM ts_adf_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_adf_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_adf_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_adf_by('dk', series, day, units));
+----
+true	0
+
+# ts_analyze_peak_timing_by
+query II
+SELECT (SELECT count(*) FROM ts_analyze_peak_timing_by('d', store || '-' || region, day, units, 7.0, MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_analyze_peak_timing_by('dk', series, day, units, 7.0, MAP{}))), count(*) FROM (SELECT * FROM ts_analyze_peak_timing_by('d', store || '-' || region, day, units, 7.0, MAP{}) EXCEPT ALL SELECT * FROM ts_analyze_peak_timing_by('dk', series, day, units, 7.0, MAP{}));
+----
+true	0
+
+# ts_auto_ensemble_inspect_by
+query II
+SELECT (SELECT count(*) FROM ts_auto_ensemble_inspect_by('d', store || '-' || region, day, units, top_k := 2)) = (SELECT count(*) FROM (SELECT * FROM ts_auto_ensemble_inspect_by('dk', series, day, units, top_k := 2))), count(*) FROM (SELECT * FROM ts_auto_ensemble_inspect_by('d', store || '-' || region, day, units, top_k := 2) EXCEPT ALL SELECT * FROM ts_auto_ensemble_inspect_by('dk', series, day, units, top_k := 2));
+----
+true	0
+
+# ts_classify_seasonality_by
+query II
+SELECT (SELECT count(*) FROM ts_classify_seasonality_by('d', store || '-' || region, day, units, 7.0)) = (SELECT count(*) FROM (SELECT * FROM ts_classify_seasonality_by('dk', series, day, units, 7.0))), count(*) FROM (SELECT * FROM ts_classify_seasonality_by('d', store || '-' || region, day, units, 7.0) EXCEPT ALL SELECT * FROM ts_classify_seasonality_by('dk', series, day, units, 7.0));
+----
+true	0
+
+# ts_conformal_apply_by
+query II
+SELECT (SELECT count(*) FROM ts_conformal_apply_by('fcr', store || '-' || region, ds, yhat, 'cal_key')) = (SELECT count(*) FROM (SELECT * FROM ts_conformal_apply_by('fcrk', series, ds, yhat, 'cal_key'))), count(*) FROM (SELECT * FROM ts_conformal_apply_by('fcr', store || '-' || region, ds, yhat, 'cal_key') EXCEPT ALL SELECT * FROM ts_conformal_apply_by('fcrk', series, ds, yhat, 'cal_key'));
+----
+true	0
+
+# ts_conformal_by
+query II
+SELECT (SELECT count(*) FROM ts_conformal_by('cvr', store || '-' || region, day, y, yhat, yhat)) = (SELECT count(*) FROM (SELECT * FROM ts_conformal_by('cvrk', series, day, y, yhat, yhat))), count(*) FROM (SELECT * FROM ts_conformal_by('cvr', store || '-' || region, day, y, yhat, yhat) EXCEPT ALL SELECT * FROM ts_conformal_by('cvrk', series, day, y, yhat, yhat));
+----
+true	0
+
+# ts_conformal_calibrate
+query II
+SELECT (SELECT count(*) FROM ts_conformal_calibrate('cvr', store || '-' || region, y, yhat)) = (SELECT count(*) FROM (SELECT * FROM ts_conformal_calibrate('cvrk', series, y, yhat))), count(*) FROM (SELECT * FROM ts_conformal_calibrate('cvr', store || '-' || region, y, yhat) EXCEPT ALL SELECT * FROM ts_conformal_calibrate('cvrk', series, y, yhat));
+----
+true	0
+
+# ts_cv_folds_by
+query II
+SELECT (SELECT count(*) FROM ts_cv_folds_by('d', store || '-' || region, day, units, 2, 7, MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_cv_folds_by('dk', series, day, units, 2, 7, MAP{}))), count(*) FROM (SELECT * FROM ts_cv_folds_by('d', store || '-' || region, day, units, 2, 7, MAP{}) EXCEPT ALL SELECT * FROM ts_cv_folds_by('dk', series, day, units, 2, 7, MAP{}));
+----
+true	0
+
+# ts_cv_forecast_by
+query II
+SELECT (SELECT count(*) FROM ts_cv_forecast_by('folds', store || '-' || region, day, units, 'Naive', MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_cv_forecast_by('foldsk', series, day, units, 'Naive', MAP{}))), count(*) FROM (SELECT * FROM ts_cv_forecast_by('folds', store || '-' || region, day, units, 'Naive', MAP{}) EXCEPT ALL SELECT * FROM ts_cv_forecast_by('foldsk', series, day, units, 'Naive', MAP{}));
+----
+true	0
+
+# ts_cv_split_by
+query II
+SELECT (SELECT count(*) FROM ts_cv_split_by('d', store || '-' || region, day, units, [DATE '2025-02-10', DATE '2025-02-17'], 5, MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_cv_split_by('dk', series, day, units, [DATE '2025-02-10', DATE '2025-02-17'], 5, MAP{}))), count(*) FROM (SELECT * FROM ts_cv_split_by('d', store || '-' || region, day, units, [DATE '2025-02-10', DATE '2025-02-17'], 5, MAP{}) EXCEPT ALL SELECT * FROM ts_cv_split_by('dk', series, day, units, [DATE '2025-02-10', DATE '2025-02-17'], 5, MAP{}));
+----
+true	0
+
+# ts_cv_split_folds_by
+query II
+SELECT (SELECT count(*) FROM ts_cv_split_folds_by('d', store || '-' || region, day, [DATE '2025-02-10', DATE '2025-02-17'], 5, '1d', MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_cv_split_folds_by('dk', series, day, [DATE '2025-02-10', DATE '2025-02-17'], 5, '1d', MAP{}))), count(*) FROM (SELECT * FROM ts_cv_split_folds_by('d', store || '-' || region, day, [DATE '2025-02-10', DATE '2025-02-17'], 5, '1d', MAP{}) EXCEPT ALL SELECT * FROM ts_cv_split_folds_by('dk', series, day, [DATE '2025-02-10', DATE '2025-02-17'], 5, '1d', MAP{}));
+----
+true	0
+
+# ts_cv_split_index_by
+query II
+SELECT (SELECT count(*) FROM ts_cv_split_index_by('d', store || '-' || region, day, [DATE '2025-02-10', DATE '2025-02-17'], 5, '1d', MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_cv_split_index_by('dk', series, day, [DATE '2025-02-10', DATE '2025-02-17'], 5, '1d', MAP{}))), count(*) FROM (SELECT * FROM ts_cv_split_index_by('d', store || '-' || region, day, [DATE '2025-02-10', DATE '2025-02-17'], 5, '1d', MAP{}) EXCEPT ALL SELECT * FROM ts_cv_split_index_by('dk', series, day, [DATE '2025-02-10', DATE '2025-02-17'], 5, '1d', MAP{}));
+----
+true	0
+
+# ts_data_quality
+query II
+SELECT (SELECT count(*) FROM ts_data_quality('d', store || '-' || region, day, units, 14, '1d')) = (SELECT count(*) FROM (SELECT * FROM ts_data_quality('dk', series, day, units, 14, '1d'))), count(*) FROM (SELECT * FROM ts_data_quality('d', store || '-' || region, day, units, 14, '1d') EXCEPT ALL SELECT * FROM ts_data_quality('dk', series, day, units, 14, '1d'));
+----
+true	0
+
+# ts_data_quality_by
+query II
+SELECT (SELECT count(*) FROM ts_data_quality_by('d', store || '-' || region, day, units, 14, '1d')) = (SELECT count(*) FROM (SELECT * FROM ts_data_quality_by('dk', series, day, units, 14, '1d'))), count(*) FROM (SELECT * FROM ts_data_quality_by('d', store || '-' || region, day, units, 14, '1d') EXCEPT ALL SELECT * FROM ts_data_quality_by('dk', series, day, units, 14, '1d'));
+----
+true	0
+
+# ts_data_quality_summary
+query II
+SELECT (SELECT count(*) FROM ts_data_quality_summary('d', store || '-' || region, day, units, 14)) = (SELECT count(*) FROM (SELECT * FROM ts_data_quality_summary('dk', series, day, units, 14))), count(*) FROM (SELECT * FROM ts_data_quality_summary('d', store || '-' || region, day, units, 14) EXCEPT ALL SELECT * FROM ts_data_quality_summary('dk', series, day, units, 14));
+----
+true	0
+
+# ts_detect_changepoints_by
+query II
+SELECT (SELECT count(*) FROM ts_detect_changepoints_by('d', store || '-' || region, day, units, MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_detect_changepoints_by('dk', series, day, units, MAP{}))), count(*) FROM (SELECT * FROM ts_detect_changepoints_by('d', store || '-' || region, day, units, MAP{}) EXCEPT ALL SELECT * FROM ts_detect_changepoints_by('dk', series, day, units, MAP{}));
+----
+true	0
+
+# ts_detect_changepoints_events_by
+query II
+SELECT (SELECT count(*) FROM ts_detect_changepoints_events_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_detect_changepoints_events_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_detect_changepoints_events_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_detect_changepoints_events_by('dk', series, day, units));
+----
+true	0
+
+# ts_detect_peaks_by
+query II
+SELECT (SELECT count(*) FROM ts_detect_peaks_by('d', store || '-' || region, day, units, MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_detect_peaks_by('dk', series, day, units, MAP{}))), count(*) FROM (SELECT * FROM ts_detect_peaks_by('d', store || '-' || region, day, units, MAP{}) EXCEPT ALL SELECT * FROM ts_detect_peaks_by('dk', series, day, units, MAP{}));
+----
+true	0
+
+# ts_detect_peaks_long_by
+query II
+SELECT (SELECT count(*) FROM ts_detect_peaks_long_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_detect_peaks_long_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_detect_peaks_long_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_detect_peaks_long_by('dk', series, day, units));
+----
+true	0
+
+# ts_detect_periods_by
+query II
+SELECT (SELECT count(*) FROM ts_detect_periods_by('d', store || '-' || region, day, units, MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_detect_periods_by('dk', series, day, units, MAP{}))), count(*) FROM (SELECT * FROM ts_detect_periods_by('d', store || '-' || region, day, units, MAP{}) EXCEPT ALL SELECT * FROM ts_detect_periods_by('dk', series, day, units, MAP{}));
+----
+true	0
+
+# ts_detect_periods_long_by
+query II
+SELECT (SELECT count(*) FROM ts_detect_periods_long_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_detect_periods_long_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_detect_periods_long_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_detect_periods_long_by('dk', series, day, units));
+----
+true	0
+
+# ts_detrend_by
+query II
+SELECT (SELECT count(*) FROM ts_detrend_by('d', store || '-' || region, day, units, 'linear')) = (SELECT count(*) FROM (SELECT * FROM ts_detrend_by('dk', series, day, units, 'linear'))), count(*) FROM (SELECT * FROM ts_detrend_by('d', store || '-' || region, day, units, 'linear') EXCEPT ALL SELECT * FROM ts_detrend_by('dk', series, day, units, 'linear'));
+----
+true	0
+
+# ts_detrend_long_by
+query II
+SELECT (SELECT count(*) FROM ts_detrend_long_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_detrend_long_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_detrend_long_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_detrend_long_by('dk', series, day, units));
+----
+true	0
+
+# ts_diff_by
+query II
+SELECT (SELECT count(*) FROM ts_diff_by('d', store || '-' || region, day, units, 1)) = (SELECT count(*) FROM (SELECT * FROM ts_diff_by('dk', series, day, units, 1))), count(*) FROM (SELECT * FROM ts_diff_by('d', store || '-' || region, day, units, 1) EXCEPT ALL SELECT * FROM ts_diff_by('dk', series, day, units, 1));
+----
+true	0
+
+# ts_drop_constant_by
+query II
+SELECT (SELECT count(*) FROM ts_drop_constant_by('d', store || '-' || region, units)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_drop_constant_by('dk', series, units))), count(*) FROM (SELECT * FROM ts_drop_constant_by('d', store || '-' || region, units) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_drop_constant_by('dk', series, units));
+----
+true	0
+
+# ts_drop_edge_zeros_by
+query II
+SELECT (SELECT count(*) FROM ts_drop_edge_zeros_by('d', store || '-' || region, day, spotty)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_drop_edge_zeros_by('dk', series, day, spotty))), count(*) FROM (SELECT * FROM ts_drop_edge_zeros_by('d', store || '-' || region, day, spotty) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_drop_edge_zeros_by('dk', series, day, spotty));
+----
+true	0
+
+# ts_drop_gappy_by
+query II
+SELECT (SELECT count(*) FROM ts_drop_gappy_by('d', store || '-' || region, spotty, 0.5)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_drop_gappy_by('dk', series, spotty, 0.5))), count(*) FROM (SELECT * FROM ts_drop_gappy_by('d', store || '-' || region, spotty, 0.5) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_drop_gappy_by('dk', series, spotty, 0.5));
+----
+true	0
+
+# ts_drop_leading_zeros_by
+query II
+SELECT (SELECT count(*) FROM ts_drop_leading_zeros_by('d', store || '-' || region, day, spotty)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_drop_leading_zeros_by('dk', series, day, spotty))), count(*) FROM (SELECT * FROM ts_drop_leading_zeros_by('d', store || '-' || region, day, spotty) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_drop_leading_zeros_by('dk', series, day, spotty));
+----
+true	0
+
+# ts_drop_short_by
+query II
+SELECT (SELECT count(*) FROM ts_drop_short_by('d', store || '-' || region, 30)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_drop_short_by('dk', series, 30))), count(*) FROM (SELECT * FROM ts_drop_short_by('d', store || '-' || region, 30) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_drop_short_by('dk', series, 30));
+----
+true	0
+
+# ts_drop_trailing_zeros_by
+query II
+SELECT (SELECT count(*) FROM ts_drop_trailing_zeros_by('d', store || '-' || region, day, spotty)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_drop_trailing_zeros_by('dk', series, day, spotty))), count(*) FROM (SELECT * FROM ts_drop_trailing_zeros_by('d', store || '-' || region, day, spotty) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_drop_trailing_zeros_by('dk', series, day, spotty));
+----
+true	0
+
+# ts_drop_zeros_by
+query II
+SELECT (SELECT count(*) FROM ts_drop_zeros_by('d', store || '-' || region, spotty)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_drop_zeros_by('dk', series, spotty))), count(*) FROM (SELECT * FROM ts_drop_zeros_by('d', store || '-' || region, spotty) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_drop_zeros_by('dk', series, spotty));
+----
+true	0
+
+# ts_durbin_watson_by
+query II
+SELECT (SELECT count(*) FROM ts_durbin_watson_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_durbin_watson_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_durbin_watson_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_durbin_watson_by('dk', series, day, units));
+----
+true	0
+
+# ts_ensemble_inspect_by
+query II
+SELECT (SELECT count(*) FROM ts_ensemble_inspect_by('d', store || '-' || region, day, units, ['Naive', 'SES'])) = (SELECT count(*) FROM (SELECT * FROM ts_ensemble_inspect_by('dk', series, day, units, ['Naive', 'SES']))), count(*) FROM (SELECT * FROM ts_ensemble_inspect_by('d', store || '-' || region, day, units, ['Naive', 'SES']) EXCEPT ALL SELECT * FROM ts_ensemble_inspect_by('dk', series, day, units, ['Naive', 'SES']));
+----
+true	0
+
+# ts_features_by
+query II
+SELECT (SELECT count(*) FROM ts_features_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_features_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_features_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_features_by('dk', series, day, units));
+----
+true	0
+
+# ts_fill_forward_by
+query II
+SELECT (SELECT count(*) FROM ts_fill_forward_by('d', store || '-' || region, day, units, DATE '2025-03-10', '1d')) = (SELECT count(*) FROM (SELECT * FROM ts_fill_forward_by('dk', series, day, units, DATE '2025-03-10', '1d'))), count(*) FROM (SELECT * FROM ts_fill_forward_by('d', store || '-' || region, day, units, DATE '2025-03-10', '1d') EXCEPT ALL SELECT * FROM ts_fill_forward_by('dk', series, day, units, DATE '2025-03-10', '1d'));
+----
+true	0
+
+# ts_fill_gaps_by
+query II
+SELECT (SELECT count(*) FROM ts_fill_gaps_by('d', store || '-' || region, day, spotty, '1d')) = (SELECT count(*) FROM (SELECT * FROM ts_fill_gaps_by('dk', series, day, spotty, '1d'))), count(*) FROM (SELECT * FROM ts_fill_gaps_by('d', store || '-' || region, day, spotty, '1d') EXCEPT ALL SELECT * FROM ts_fill_gaps_by('dk', series, day, spotty, '1d'));
+----
+true	0
+
+# ts_fill_nulls_backward_by
+query II
+SELECT (SELECT count(*) FROM ts_fill_nulls_backward_by('d', store || '-' || region, day, spotty)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_fill_nulls_backward_by('dk', series, day, spotty))), count(*) FROM (SELECT * FROM ts_fill_nulls_backward_by('d', store || '-' || region, day, spotty) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_fill_nulls_backward_by('dk', series, day, spotty));
+----
+true	0
+
+# ts_fill_nulls_const_by
+query II
+SELECT (SELECT count(*) FROM ts_fill_nulls_const_by('d', store || '-' || region, day, spotty, 0)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_fill_nulls_const_by('dk', series, day, spotty, 0))), count(*) FROM (SELECT * FROM ts_fill_nulls_const_by('d', store || '-' || region, day, spotty, 0) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_fill_nulls_const_by('dk', series, day, spotty, 0));
+----
+true	0
+
+# ts_fill_nulls_forward_by
+query II
+SELECT (SELECT count(*) FROM ts_fill_nulls_forward_by('d', store || '-' || region, day, spotty)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_fill_nulls_forward_by('dk', series, day, spotty))), count(*) FROM (SELECT * FROM ts_fill_nulls_forward_by('d', store || '-' || region, day, spotty) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_fill_nulls_forward_by('dk', series, day, spotty));
+----
+true	0
+
+# ts_fill_nulls_mean_by
+query II
+SELECT (SELECT count(*) FROM ts_fill_nulls_mean_by('d', store || '-' || region, day, spotty)) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_fill_nulls_mean_by('dk', series, day, spotty))), count(*) FROM (SELECT * FROM ts_fill_nulls_mean_by('d', store || '-' || region, day, spotty) EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_fill_nulls_mean_by('dk', series, day, spotty));
+----
+true	0
+
+# ts_fill_unknown_by
+query II
+SELECT (SELECT count(*) FROM ts_fill_unknown_by('d', store || '-' || region, day, promo, DATE '2025-02-15', MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_fill_unknown_by('dk', series, day, promo, DATE '2025-02-15', MAP{}))), count(*) FROM (SELECT * FROM ts_fill_unknown_by('d', store || '-' || region, day, promo, DATE '2025-02-15', MAP{}) EXCEPT ALL SELECT * FROM ts_fill_unknown_by('dk', series, day, promo, DATE '2025-02-15', MAP{}));
+----
+true	0
+
+# ts_forecast_by
+query II
+SELECT (SELECT count(*) FROM ts_forecast_by('d', store || '-' || region, day, units, 'Naive', 3, '1d')) = (SELECT count(*) FROM (SELECT * FROM ts_forecast_by('dk', series, day, units, 'Naive', 3, '1d'))), count(*) FROM (SELECT * FROM ts_forecast_by('d', store || '-' || region, day, units, 'Naive', 3, '1d') EXCEPT ALL SELECT * FROM ts_forecast_by('dk', series, day, units, 'Naive', 3, '1d'));
+----
+true	0
+
+# ts_forecast_ensemble_by
+query II
+SELECT (SELECT count(*) FROM ts_forecast_ensemble_by('d', store || '-' || region, day, units, ['Naive', 'SES'], 3, '1d')) = (SELECT count(*) FROM (SELECT * FROM ts_forecast_ensemble_by('dk', series, day, units, ['Naive', 'SES'], 3, '1d'))), count(*) FROM (SELECT * FROM ts_forecast_ensemble_by('d', store || '-' || region, day, units, ['Naive', 'SES'], 3, '1d') EXCEPT ALL SELECT * FROM ts_forecast_ensemble_by('dk', series, day, units, ['Naive', 'SES'], 3, '1d'));
+----
+true	0
+
+# ts_forecast_exog_by
+query II
+SELECT (SELECT count(*) FROM ts_forecast_exog_by('d', store || '-' || region, day, units, ['promo'], 'fut', day, ['promo'], '1d', 'AutoETS', 7, MAP{})) = (SELECT count(*) FROM (SELECT * FROM ts_forecast_exog_by('dk', series, day, units, ['promo'], 'futk', day, ['promo'], '1d', 'AutoETS', 7, MAP{}))), count(*) FROM (SELECT * FROM ts_forecast_exog_by('d', store || '-' || region, day, units, ['promo'], 'fut', day, ['promo'], '1d', 'AutoETS', 7, MAP{}) EXCEPT ALL SELECT * FROM ts_forecast_exog_by('dk', series, day, units, ['promo'], 'futk', day, ['promo'], '1d', 'AutoETS', 7, MAP{}));
+----
+true	0
+
+# ts_forecast_explain_by
+query II
+SELECT (SELECT count(*) FROM ts_forecast_explain_by('d', store || '-' || region, day, units, 'ETS', 3, MAP{'model': 'AAN'})) = (SELECT count(*) FROM (SELECT * FROM ts_forecast_explain_by('dk', series, day, units, 'ETS', 3, MAP{'model': 'AAN'}))), count(*) FROM (SELECT * FROM ts_forecast_explain_by('d', store || '-' || region, day, units, 'ETS', 3, MAP{'model': 'AAN'}) EXCEPT ALL SELECT * FROM ts_forecast_explain_by('dk', series, day, units, 'ETS', 3, MAP{'model': 'AAN'}));
+----
+true	0
+
+# ts_forecast_explain_long_by
+query II
+SELECT (SELECT count(*) FROM ts_forecast_explain_long_by('d', store || '-' || region, day, units, 'ETS', 3, '1d', params := MAP{'model': 'AAN'})) = (SELECT count(*) FROM (SELECT * FROM ts_forecast_explain_long_by('dk', series, day, units, 'ETS', 3, '1d', params := MAP{'model': 'AAN'}))), count(*) FROM (SELECT * FROM ts_forecast_explain_long_by('d', store || '-' || region, day, units, 'ETS', 3, '1d', params := MAP{'model': 'AAN'}) EXCEPT ALL SELECT * FROM ts_forecast_explain_long_by('dk', series, day, units, 'ETS', 3, '1d', params := MAP{'model': 'AAN'}));
+----
+true	0
+
+# ts_forecast_fitted_by
+query II
+SELECT (SELECT count(*) FROM ts_forecast_fitted_by('d', store || '-' || region, day, units, 'Naive')) = (SELECT count(*) FROM (SELECT * FROM ts_forecast_fitted_by('dk', series, day, units, 'Naive'))), count(*) FROM (SELECT * FROM ts_forecast_fitted_by('d', store || '-' || region, day, units, 'Naive') EXCEPT ALL SELECT * FROM ts_forecast_fitted_by('dk', series, day, units, 'Naive'));
+----
+true	0
+
+# ts_forecast_inspect_by
+query II
+SELECT (SELECT count(*) FROM ts_forecast_inspect_by('d', store || '-' || region, day, units, 'AutoETS')) = (SELECT count(*) FROM (SELECT * FROM ts_forecast_inspect_by('dk', series, day, units, 'AutoETS'))), count(*) FROM (SELECT * FROM ts_forecast_inspect_by('d', store || '-' || region, day, units, 'AutoETS') EXCEPT ALL SELECT * FROM ts_forecast_inspect_by('dk', series, day, units, 'AutoETS'));
+----
+true	0
+
+# ts_forecast_panel_by
+query II
+SELECT (SELECT count(*) FROM ts_forecast_panel_by('d', store || '-' || region, day, units, 'GlobalTheta', 3, '1d')) = (SELECT count(*) FROM (SELECT * FROM ts_forecast_panel_by('dk', series, day, units, 'GlobalTheta', 3, '1d'))), count(*) FROM (SELECT * FROM ts_forecast_panel_by('d', store || '-' || region, day, units, 'GlobalTheta', 3, '1d') EXCEPT ALL SELECT * FROM ts_forecast_panel_by('dk', series, day, units, 'GlobalTheta', 3, '1d'));
+----
+true	0
+
+# ts_interval_width_by
+query II
+SELECT (SELECT count(*) FROM ts_interval_width_by('ivr', store || '-' || region, ds, lo, up)) = (SELECT count(*) FROM (SELECT * FROM ts_interval_width_by('ivrk', series, ds, lo, up))), count(*) FROM (SELECT * FROM ts_interval_width_by('ivr', store || '-' || region, ds, lo, up) EXCEPT ALL SELECT * FROM ts_interval_width_by('ivrk', series, ds, lo, up));
+----
+true	0
+
+# ts_jarque_bera_by
+query II
+SELECT (SELECT count(*) FROM ts_jarque_bera_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_jarque_bera_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_jarque_bera_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_jarque_bera_by('dk', series, day, units));
+----
+true	0
+
+# ts_kpss_by
+query II
+SELECT (SELECT count(*) FROM ts_kpss_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_kpss_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_kpss_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_kpss_by('dk', series, day, units));
+----
+true	0
+
+# ts_ljung_box_by
+query II
+SELECT (SELECT count(*) FROM ts_ljung_box_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_ljung_box_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_ljung_box_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_ljung_box_by('dk', series, day, units));
+----
+true	0
+
+# ts_mark_unknown_by
+query II
+SELECT (SELECT count(*) FROM ts_mark_unknown_by('d', store || '-' || region, day, DATE '2025-02-15')) = (SELECT count(*) FROM (SELECT * EXCLUDE (series) FROM ts_mark_unknown_by('dk', series, day, DATE '2025-02-15'))), count(*) FROM (SELECT * FROM ts_mark_unknown_by('d', store || '-' || region, day, DATE '2025-02-15') EXCEPT ALL SELECT * EXCLUDE (series) FROM ts_mark_unknown_by('dk', series, day, DATE '2025-02-15'));
+----
+true	0
+
+# ts_mstl_decomposition_by
+query II
+SELECT (SELECT count(*) FROM ts_mstl_decomposition_by('d', store || '-' || region, day, units, MAP{'seasonal_periods': '[7]'})) = (SELECT count(*) FROM (SELECT * FROM ts_mstl_decomposition_by('dk', series, day, units, MAP{'seasonal_periods': '[7]'}))), count(*) FROM (SELECT * FROM ts_mstl_decomposition_by('d', store || '-' || region, day, units, MAP{'seasonal_periods': '[7]'}) EXCEPT ALL SELECT * FROM ts_mstl_decomposition_by('dk', series, day, units, MAP{'seasonal_periods': '[7]'}));
+----
+true	0
+
+# ts_mstl_decomposition_long_by
+query II
+SELECT (SELECT count(*) FROM ts_mstl_decomposition_long_by('d', store || '-' || region, day, units, MAP{'seasonal_periods': '[7]'})) = (SELECT count(*) FROM (SELECT * FROM ts_mstl_decomposition_long_by('dk', series, day, units, MAP{'seasonal_periods': '[7]'}))), count(*) FROM (SELECT * FROM ts_mstl_decomposition_long_by('d', store || '-' || region, day, units, MAP{'seasonal_periods': '[7]'}) EXCEPT ALL SELECT * FROM ts_mstl_decomposition_long_by('dk', series, day, units, MAP{'seasonal_periods': '[7]'}));
+----
+true	0
+
+# ts_residual_diagnostics_by
+query II
+SELECT (SELECT count(*) FROM ts_residual_diagnostics_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_residual_diagnostics_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_residual_diagnostics_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_residual_diagnostics_by('dk', series, day, units));
+----
+true	0
+
+# ts_stationarity_by
+query II
+SELECT (SELECT count(*) FROM ts_stationarity_by('d', store || '-' || region, day, units)) = (SELECT count(*) FROM (SELECT * FROM ts_stationarity_by('dk', series, day, units))), count(*) FROM (SELECT * FROM ts_stationarity_by('d', store || '-' || region, day, units) EXCEPT ALL SELECT * FROM ts_stationarity_by('dk', series, day, units));
+----
+true	0
+
+# ts_stats
+query II
+SELECT (SELECT count(*) FROM ts_stats('d', store || '-' || region, day, units, '1d')) = (SELECT count(*) FROM (SELECT * FROM ts_stats('dk', series, day, units, '1d'))), count(*) FROM (SELECT * FROM ts_stats('d', store || '-' || region, day, units, '1d') EXCEPT ALL SELECT * FROM ts_stats('dk', series, day, units, '1d'));
+----
+true	0
+
+# ts_stats_by
+query II
+SELECT (SELECT count(*) FROM ts_stats_by('d', store || '-' || region, day, units, '1d')) = (SELECT count(*) FROM (SELECT * FROM ts_stats_by('dk', series, day, units, '1d'))), count(*) FROM (SELECT * FROM ts_stats_by('d', store || '-' || region, day, units, '1d') EXCEPT ALL SELECT * FROM ts_stats_by('dk', series, day, units, '1d'));
+----
+true	0
+
+# ts_validate_timestamps_by
+query II
+SELECT (SELECT count(*) FROM ts_validate_timestamps_by('d', store || '-' || region, day, [DATE '2025-01-05', DATE '2025-12-31'])) = (SELECT count(*) FROM (SELECT * FROM ts_validate_timestamps_by('dk', series, day, [DATE '2025-01-05', DATE '2025-12-31']))), count(*) FROM (SELECT * FROM ts_validate_timestamps_by('d', store || '-' || region, day, [DATE '2025-01-05', DATE '2025-12-31']) EXCEPT ALL SELECT * FROM ts_validate_timestamps_by('dk', series, day, [DATE '2025-01-05', DATE '2025-12-31']));
+----
+true	0
+
+# ts_validate_timestamps_summary_by
+query II
+SELECT (SELECT count(*) FROM ts_validate_timestamps_summary_by('d', store || '-' || region, day, [DATE '2025-01-05', DATE '2025-12-31'])) = (SELECT count(*) FROM (SELECT * FROM ts_validate_timestamps_summary_by('dk', series, day, [DATE '2025-01-05', DATE '2025-12-31']))), count(*) FROM (SELECT * FROM ts_validate_timestamps_summary_by('d', store || '-' || region, day, [DATE '2025-01-05', DATE '2025-12-31']) EXCEPT ALL SELECT * FROM ts_validate_timestamps_summary_by('dk', series, day, [DATE '2025-01-05', DATE '2025-12-31']));
+----
+true	0
+
+# ts_cv_hydrate_by: folds built with the same expression; the expression is evaluated on
+# the source only (the folds are read by position)
+statement ok
+CREATE TABLE hy_fe AS SELECT * FROM ts_cv_folds_by('d', store || '-' || region, day, units, 2, 7, MAP{});
+
+statement ok
+CREATE TABLE hy_fk AS SELECT * FROM ts_cv_folds_by('dk', series, day, units, 2, 7, MAP{});
+
+query II
+SELECT (SELECT count(*) FROM ts_cv_hydrate_by('hy_fe', 'd', store || '-' || region, day, ['promo'])) = (SELECT count(*) FROM ts_cv_hydrate_by('hy_fk', 'dk', series, day, ['promo'])), count(*) FROM (SELECT * FROM ts_cv_hydrate_by('hy_fe', 'd', store || '-' || region, day, ['promo']) EXCEPT ALL SELECT * FROM ts_cv_hydrate_by('hy_fk', 'dk', series, day, ['promo']));
+----
+true	0

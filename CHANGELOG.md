@@ -10,6 +10,21 @@ use the semver numbering this project started with.
 
 ## [Unreleased]
 
+### Added
+
+- **Expressions as the group column (`store || '-' || region`).** Every `_by` macro
+  evaluates `group_col` once, in the source's scope; 21 macros (`ts_forecast_by`,
+  `ts_forecast_ensemble_by`, `ts_forecast_panel_by`, `ts_stats`, the detection, decomposition
+  and inspect macros and their long forms) used to re-evaluate it on their own output and
+  failed with `Referenced column "store" not found`. The output column is named after the
+  expression. `ts_cv_hydrate_by` reads its folds by position (the layout it already
+  required) and evaluates the expression on the source only. A test checks all 63 macros
+  against a materialised key.
+
+### Fixed
+
+- `ts_validate_timestamps_summary_by`'s `invalid_groups` list is ordered, so it is the
+  same on every run (was in arbitrary order).
 ## [2026.11.26] - 2026-11-26 — forecasting with given model parameters
 
 ### Added
