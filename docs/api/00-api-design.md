@@ -127,6 +127,27 @@ For table macros operating on time series:
 5. Operation-specific parameters
 6. `params` - MAP or STRUCT for optional configuration
 
+`group_col` may be an expression over the columns of `source`, such as
+`store || '-' || region`. It is evaluated once per row, and the output column is named
+after the expression text; give it a name with `AS` in your own SELECT:
+
+```sql
+CREATE OR REPLACE TABLE shop_sales AS
+SELECT 'S' || (i % 2) AS store, 'R1' AS region, DATE '2024-01-01' + (i // 2)::INT AS day, i::DOUBLE AS units
+FROM range(60) t(i);
+
+SELECT "((store || '-') || region)" AS series, forecast_step, ds, yhat
+FROM ts_forecast_by('shop_sales', store || '-' || region, day, units, 'Naive', 3, '1d');
+```
+
+The expression is evaluated on the table a macro reads, so that table needs its input
+columns. A result table (folds, forecasts, backtests) only holds the key, under the
+expression's name: in the next step pass that column by its quoted name
+(`"((store || '-') || region)"`), not the expression. `ts_forecast_exog_by` also
+evaluates it on its future table, which needs the same input columns. `ts_cv_hydrate_by`
+reads its folds by position and evaluates the expression on the source only, so it takes
+the same expression as the `ts_cv_folds_by` call that built the folds.
+
 ### Params Convention
 
 `params` is a STRUCT or a MAP. **STRUCT is the recommended form**: values keep their own

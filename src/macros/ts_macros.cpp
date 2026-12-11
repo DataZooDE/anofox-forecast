@@ -46,7 +46,7 @@ WITH stats_data AS (
     GROUP BY group_col
 )
 SELECT
-    group_col,
+    #1,
     (_stats).length AS length,
     (_stats).n_nulls AS n_nulls,
     (_stats).n_nan AS n_nan,
@@ -551,7 +551,7 @@ WITH detrend_data AS (
     GROUP BY group_col
 )
 SELECT
-    group_col,
+    #1,
     (_detrend).trend AS trend,
     (_detrend).detrended AS detrended,
     (_detrend).method AS method,
@@ -593,7 +593,7 @@ _lead AS (
     FROM _rows GROUP BY _g
 ),
 _dec AS (
-    SELECT group_col AS _g, trend AS _trend, seasonal AS _seasonal, remainder AS _remainder, periods AS _periods
+    SELECT #1 AS _g, trend AS _trend, seasonal AS _seasonal, remainder AS _remainder, periods AS _periods
     FROM ts_mstl_decomposition_by(source, group_col, date_col, value_col, params)
 ),
 _idx AS (
@@ -605,9 +605,9 @@ _idx AS (
     JOIN _lead l ON l._g IS NOT DISTINCT FROM r._g
     JOIN _dec d ON d._g IS NOT DISTINCT FROM r._g
 )
-SELECT group_col, date_col, component, value
+SELECT #1, #2, component, value
 FROM (
-    SELECT group_col, date_col,
+    SELECT #1, #2,
            unnest(
                [{component: 'observed', value: _y}, {component: 'trend', value: _trend[_i]}]
                || [{component: 'seasonal_' || _periods[k]::VARCHAR, value: _seasonal[k][_i]}
@@ -645,7 +645,7 @@ _lead AS (
     FROM _rows GROUP BY _g
 ),
 _dt AS (
-    SELECT group_col AS _g, trend AS _trend, detrended AS _detrended, method AS _method
+    SELECT #1 AS _g, trend AS _trend, detrended AS _detrended, method AS _method
     FROM ts_detrend_by(source, group_col, date_col, value_col, method)
 ),
 _idx AS (
@@ -661,7 +661,7 @@ _idx AS (
 -- this macro's own method parameter.
 SELECT *
 FROM (
-    SELECT group_col, date_col,
+    SELECT #1, #2,
            unnest([{component: 'observed', value: _y},
                    {component: 'trend', value: _trend[_i]},
                    {component: 'detrended', value: _detrended[_i]}], recursive := true),
@@ -696,13 +696,15 @@ _lead AS (
     FROM _rows GROUP BY _g
 ),
 _pk AS (
-    SELECT group_col AS _g, unnest(peaks) AS _p
+    SELECT #1 AS _g, unnest(peaks) AS _p
     FROM ts_detect_peaks_by(source, group_col, date_col, value_col, params)
 )
-SELECT group_col, date_col, 'peak' AS kind, (pk._p).value AS value, (pk._p).prominence AS prominence
-FROM _pk pk
+-- _rows first: its evaluated key and date are columns 1 and 2
+SELECT #1, #2, 'peak' AS kind, (pk._p).value AS value, (pk._p).prominence AS prominence
+FROM _rows r
+JOIN _pk pk ON r._g IS NOT DISTINCT FROM pk._g
 JOIN _lead l ON l._g IS NOT DISTINCT FROM pk._g
-JOIN _rows r ON r._g IS NOT DISTINCT FROM pk._g AND r._pos = (pk._p).index + 1 + l._lead
+WHERE r._pos = (pk._p).index + 1 + l._lead
 ORDER BY ALL
 )",
     "Long form of ts_detect_peaks_by: one row per detected peak (group_col, date_col, kind = 'peak', "
@@ -714,12 +716,12 @@ ORDER BY ALL
     {"ts_detect_periods_long_by", {"source", "group_col", "date_col", "value_col", nullptr},
      {{"params", "MAP{}"}, {nullptr, nullptr}},
 R"(
-SELECT group_col, rank, (_c).period AS period, (_c).confidence AS confidence, (_c).strength AS strength,
+SELECT #1, rank, (_c).period AS period, (_c).confidence AS confidence, (_c).strength AS strength,
        (_c).amplitude AS amplitude, (_c).phase AS phase, (_c).iteration AS iteration,
        (_c).matches_expected AS matches_expected, (_c).matched_expected_period AS matched_expected_period,
        (_c).match_deviation AS match_deviation, (_c).period = primary_period AS is_primary, method
 FROM (
-    SELECT group_col, primary_period, method,
+    SELECT #1, primary_period, method,
            unnest(periods) AS _c, unnest(generate_series(1, len(periods))) AS rank
     FROM ts_detect_periods_by(source, group_col, date_col, value_col, params)
 )
@@ -745,7 +747,7 @@ _fit AS (
     FROM query_table(source::VARCHAR)
     GROUP BY group_col
 )
-SELECT group_col, date_col, _y AS y, (f._f).insample_fitted[r._pos] AS fitted,
+SELECT #1, #2, _y AS y, (f._f).insample_fitted[r._pos] AS fitted,
        (f._f).residuals[r._pos] AS residual, (f._f).model_name AS model_name
 FROM _rows r JOIN _fit f ON r._g IS NOT DISTINCT FROM f._g
 ORDER BY ALL
@@ -763,7 +765,7 @@ ORDER BY ALL
      {{"params", "MAP{}"}, {nullptr, nullptr}},
 R"(
 WITH _ex AS (
-    SELECT group_col AS _g, decomposition
+    SELECT #1 AS _g, decomposition
     FROM ts_forecast_explain_by(source, group_col, date_col, target_col, method, horizon, params := params)
 ),
 _ds AS (
@@ -782,18 +784,18 @@ _comp AS (
     FROM _ex e JOIN _ds d ON e._g IS NOT DISTINCT FROM d._g
 ),
 _c AS (
-    SELECT group_col, _dates, unnest(_cs, recursive := true) FROM _comp
+    SELECT #1, _dates, unnest(_cs, recursive := true) FROM _comp
 )
-SELECT group_col, forecast_step, ds, component, value
+SELECT #1, forecast_step, ds, component, value
 FROM (
-    SELECT group_col, component,
+    SELECT #1, component,
            unnest(generate_series(1, len(values)))::INTEGER AS forecast_step,
            unnest(_dates[1:len(values)]) AS ds,
            unnest(values) AS value
     FROM _c
     WHERE values IS NOT NULL
 )
-ORDER BY group_col, forecast_step, component
+ORDER BY 1, 2, 4
 )",
     "Long form of ts_forecast_explain_by: one row per (group, forecast_step, component) with ds (future "
     "date, ts_forecast_by's calendar rule), component in level, trend, seasonal, residual (absent "
@@ -816,7 +818,7 @@ WITH classification_data AS (
     GROUP BY group_col
 )
 SELECT
-    group_col,
+    #1,
     (_cls).timing_classification AS timing_classification,
     (_cls).modulation_type AS modulation_type,
     (_cls).has_stable_timing AS has_stable_timing,
@@ -912,8 +914,8 @@ SELECT * FROM _ts_detect_changepoints_by_native(
      {{"params", "MAP{}"}, {nullptr, nullptr}},
 R"(
 SELECT
-    group_col,
-    date_col,
+    #1,
+    #2,
     'changepoint' AS kind,
     CASE WHEN changepoint_probability >= 0.5 THEN 'alarm' ELSE 'warning' END AS severity,
     changepoint_probability AS value
@@ -969,7 +971,7 @@ FROM forecast_result
     // Supports both Polars-style ('1d', '1h', '30m', '1w', '1mo', '1q', '1y') and DuckDB INTERVAL ('1 day', '1 hour')
     {"ts_forecast_by", {"source", "group_col", "date_col", "target_col", "method", "horizon", "frequency", nullptr}, {{"params", "MAP{}"}, {nullptr, nullptr}},
 R"(
-SELECT group_col, forecast_step, ds, yhat, yhat_lower, yhat_upper, model_name, level
+SELECT #1, forecast_step, ds, yhat, yhat_lower, yhat_upper, model_name, level
 FROM (
     SELECT group_col,
            unnest(_ts_forecast_scalar(
@@ -1019,7 +1021,7 @@ SELECT * FROM _ts_forecast_native_impl((SELECT * FROM _ts_passthrough(source) OR
      {"source", "group_col", "date_col", "target_col", "members", "horizon", "frequency", nullptr},
      {{"combination_method", "''"}, {"seasonal_period", "0"}, {"confidence_level", "0.90"}, {nullptr, nullptr}},
 R"(
-SELECT group_col, forecast_step, ds, yhat, yhat_lower, yhat_upper, model_name,
+SELECT #1, forecast_step, ds, yhat, yhat_lower, yhat_upper, model_name,
        CASE WHEN yhat_lower IS NULL AND yhat_upper IS NULL THEN NULL ELSE confidence_level::DOUBLE END AS level
 FROM (
     SELECT group_col,
@@ -1058,7 +1060,7 @@ FROM (
      {"source", "group_col", "date_col", "target_col", "members", nullptr},
      {{"combination_method", "''"}, {"seasonal_period", "0"}, {nullptr, nullptr}},
 R"(
-SELECT group_col, member_name, weight, score
+SELECT #1, member_name, weight, score
 FROM (
     SELECT group_col,
            unnest(_ts_ensemble_inspect_native(
@@ -1096,8 +1098,8 @@ FROM (
      {"source", "group_col", "date_col", "target_col", nullptr},
      {{"top_k", "3"}, {"combination_method", "''"}, {"seasonal_period", "0"}, {nullptr, nullptr}},
 R"(
-SELECT group_col, member_name, weight, score,
-       ROW_NUMBER() OVER (PARTITION BY group_col ORDER BY score) AS rank
+SELECT #1, member_name, weight, score,
+       ROW_NUMBER() OVER (PARTITION BY #1 ORDER BY score) AS rank
 FROM (
     SELECT group_col,
            unnest(_ts_auto_ensemble_inspect_native(
@@ -1130,7 +1132,7 @@ FROM (
     // Supported methods: 'GlobalETS' (GlobalTheta, GlobalCroston added in 02-2)
     {"ts_forecast_panel_by", {"source", "group_col", "date_col", "target_col", "method", "horizon", "frequency", nullptr}, {{"params", "MAP{}"}, {nullptr, nullptr}},
 R"(
-SELECT group_col, forecast_step, date_col, yhat, model_name
+SELECT #1, forecast_step, #3, yhat, model_name
 FROM _ts_forecast_panel_native(
     (SELECT group_col, date_col, target_col::DOUBLE FROM query_table(source::VARCHAR) ORDER BY ALL),
     horizon,
@@ -1222,14 +1224,14 @@ WITH _raw AS (
     GROUP BY group_col
 ),
 _tagged AS (
-    SELECT group_col, _j,
+    SELECT #1, _j,
            json_keys(_j)[1] AS _family,
            '$.' || json_keys(_j)[1] || '.' AS _base
     FROM _raw
     WHERE _j IS NOT NULL
 )
 SELECT
-    group_col,
+    #1,
     struct_pack(
         model_family        := _family,
         spec                := json_extract_string(_j, _base || 'spec'),
@@ -1305,7 +1307,7 @@ WITH _raw AS (
     GROUP BY group_col
 )
 SELECT
-    group_col,
+    #1,
     struct_pack(
         horizon                := horizon,
         level                  := TRY_CAST(json_extract(_j, '$.level') AS DOUBLE[]),
@@ -1714,7 +1716,8 @@ SELECT
     COUNT(*) AS n_groups,
     SUM(CASE WHEN is_valid THEN 1 ELSE 0 END)::BIGINT AS n_valid_groups,
     SUM(CASE WHEN NOT is_valid THEN 1 ELSE 0 END)::BIGINT AS n_invalid_groups,
-    LIST(_grp) FILTER (WHERE NOT is_valid) AS invalid_groups
+    -- ordered, so the list is the same on every run
+    LIST(_grp ORDER BY _grp) FILTER (WHERE NOT is_valid) AS invalid_groups
 FROM per_group
 )",
     "Summarizes ts_validate_timestamps_by results across all groups.",
@@ -2655,7 +2658,7 @@ WITH periods_data AS (
     GROUP BY group_col
 )
 SELECT
-    group_col,
+    #1,
     (_periods).periods AS periods,
     (_periods).n_periods AS n_periods,
     (_periods).primary_period AS primary_period,
@@ -2685,7 +2688,7 @@ WITH peaks_data AS (
     GROUP BY group_col
 )
 SELECT
-    group_col,
+    #1,
     (_peaks).peaks AS peaks,
     (_peaks).n_peaks AS n_peaks,
     (_peaks).inter_peak_distances AS inter_peak_distances,
@@ -2739,7 +2742,7 @@ WITH timing_data AS (
     GROUP BY group_col
 )
 SELECT
-    group_col,
+    #1,
     (_timing).n_peaks AS n_peaks,
     (_timing).peak_times AS peak_times,
     (_timing).variability_score AS variability_score,
