@@ -22,8 +22,8 @@ A typical job: profile and score every series → drop or fix the weak ones (dat
 SELECT product_id, length, n_gaps, n_zeros, trend_strength, seasonality_strength, is_constant
 FROM ts_stats('sales', product_id, ds, y, '1d', seasonal_period := 7);
 
--- quality score per series; the group column comes back as unique_id
-SELECT unique_id, overall_score, is_short, n_gaps
+-- quality score per series
+SELECT product_id, overall_score, is_short, n_gaps
 FROM ts_data_quality('sales', product_id, ds, y, 14, '1d')
 ORDER BY overall_score;
 ```
@@ -37,7 +37,7 @@ ORDER BY overall_score;
 -- keep series worth forecasting
 CREATE OR REPLACE TABLE forecastable AS
 SELECT r.* FROM raw r
-JOIN ts_data_quality('raw', product_id, ds, y, 14, '1d') q ON r.product_id = q.unique_id
+JOIN ts_data_quality('raw', product_id, ds, y, 14, '1d') q ON r.product_id = q.product_id
 JOIN ts_stats('raw', product_id, ds, y, '1d') s ON r.product_id = s.product_id
 WHERE q.overall_score >= 0.6 AND s.length >= 30 AND NOT s.is_constant;
 ```

@@ -15,10 +15,10 @@ Models that take regressors: `Naive`, `ARIMA` (still needs `arima_order`), `Auto
 ts_forecast_exog_by(source, group_col, date_col, target_col, xreg_cols VARCHAR[],
                     future_source, future_date_col, future_xreg_cols VARCHAR[],
                     frequency, method, horizon, params)
-  → id, forecast_step, date, yhat, yhat_lower, yhat_upper, model_name, ds, level
+  → group_col, forecast_step, date_col, yhat, yhat_lower, yhat_upper, model_name, level
 ```
 
-Note the order: `frequency` comes before `method` and `horizon` here. Unlike `ts_forecast_by`, the output names the group column `id`; `date` and `ds` both hold the forecast timestamp (`TIMESTAMP`).
+Note the order: `frequency` comes before `method` and `horizon` here. The output has the same shape as `ts_forecast_by`: group and date keep their names and types.
 
 ```sql
 CREATE OR REPLACE TABLE hist AS

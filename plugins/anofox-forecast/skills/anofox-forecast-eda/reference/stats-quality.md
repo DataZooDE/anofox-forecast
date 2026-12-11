@@ -19,7 +19,7 @@ SELECT * FROM ts_stats_summary('sales_stats');
 
 ## `ts_data_quality`
 
-`ts_data_quality(source, unique_id_col, date_col, value_col, n_short, frequency)` (also `ts_data_quality_by`) → `unique_id` (the group column, renamed), `overall_score`, `structural_score`, `temporal_score`, `magnitude_score`, `behavioral_score`, `n_gaps`, `n_gap_runs`, `n_missing`, `is_constant`, `is_short`.
+`ts_data_quality(source, unique_id_col, date_col, value_col, n_short, frequency)` (also `ts_data_quality_by`) → `<group_col>` (the input name), `overall_score`, `structural_score`, `temporal_score`, `magnitude_score`, `behavioral_score`, `n_gaps`, `n_gap_runs`, `n_missing`, `is_constant`, `is_short`.
 
 - `frequency` `NULL` or `''` detects it from the dates.
 - `temporal_score = clamp(1 - 5 * n_gaps / expected_length, 0, 1)`.

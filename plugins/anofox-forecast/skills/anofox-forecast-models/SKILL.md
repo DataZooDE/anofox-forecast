@@ -20,14 +20,14 @@ A model is a method string (`'AutoETS'`, `'Theta'`, …) passed to a table macro
 
 ```text
 ts_forecast_by(source, group_col, date_col, target_col, method, horizon, frequency [, params])
-  → group_col, forecast_step, ds, yhat, yhat_lower, yhat_upper, model_name, level
+  → group_col, forecast_step, date_col, yhat, yhat_lower, yhat_upper, model_name, level
 ```
 
 - `source` is a table name as a string; the columns are unquoted. `group_col` may be an expression (`store || '-' || region`); the output column is then named after it, so in later steps on the result pass that column by its quoted name (`"((store || '-') || region)"`), not the expression. Materialise a CTE into a table first.
 - `frequency` (`'1d'`, `'1h'`, `'1w'`, `'1mo'`, `'1q'`, `'1y'`, or `'1 day'`) has no default.
 - Method names are case-sensitive: `'AutoETS'` works, `'autoets'` is an error.
 - `params` is a STRUCT (`{seasonal_period: 7}`, keeps numbers typed) or a MAP of strings (`MAP{'seasonal_period': '7'}`). Never mix numbers and strings in one MAP: `MAP{'seasonal_period': 7, 'model': 'AAA'}` fails; use the STRUCT. An unknown key is an error.
-- The output keeps the group column's name, names the date column `ds` whatever its input name, and puts the forecast in `yhat`. `level` is the interval coverage (`confidence_level`, default `0.9`), `NULL` without an interval, so two levels stack with `UNION ALL`.
+- The output keeps the group and date columns' names and types, and puts the forecast in `yhat`. `level` is the interval coverage (`confidence_level`, default `0.9`), `NULL` without an interval, so two levels stack with `UNION ALL`.
 
 ```sql
 SELECT * FROM ts_forecast_by('sales', product_id, ds, y, 'AutoETS', 14, '1d', {seasonal_period: 7});
