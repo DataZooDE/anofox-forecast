@@ -119,34 +119,5 @@ docs/reference/models/theta/dynamic_theta.md	SELECT * FROM ts_forecast('table', 
 docs/reference/models/theta/global_theta.md	SELECT * FROM ts_forecast_panel_by(
 docs/reference/models/theta/optimized_theta.md	SELECT * FROM ts_forecast('table', date_col, value_col, 'OptimizedTheta', horizon, params);
 docs/reference/models/theta/theta.md	SELECT * FROM ts_forecast('table', date_col, value_col, 'Theta', horizon, params);
-plugins/anofox-forecast/skills/anofox-forecast-backtest/SKILL.md	CREATE OR REPLACE TABLE calib AS
-plugins/anofox-forecast/skills/anofox-forecast-backtest/SKILL.md	CREATE OR REPLACE TABLE conformal_bounds AS
-plugins/anofox-forecast/skills/anofox-forecast-backtest/SKILL.md	ts_bootstrap_intervals(residuals DOUBLE[], forecasts DOUBLE[],
-plugins/anofox-forecast/skills/anofox-forecast-backtest/SKILL.md	ts_bootstrap_quantiles(residuals DOUBLE[], forecasts DOUBLE[],
-plugins/anofox-forecast/skills/anofox-forecast-backtest/SKILL.md	ts_conformal_by(backtest_results VARCHAR, group_col COLUMN, date_col COLUMN,
-plugins/anofox-forecast/skills/anofox-forecast-backtest/SKILL.md	ts_cv_folds_by(source VARCHAR, group_col COLUMN, date_col COLUMN, target_col COLUMN,
-plugins/anofox-forecast/skills/anofox-forecast-backtest/SKILL.md	ts_cv_forecast_by(cv_folds_table VARCHAR, group_col COLUMN, date_col COLUMN, target_col COLUMN,
-plugins/anofox-forecast/skills/anofox-forecast-data-prep/SKILL.md	ts_fill_gaps_by(source VARCHAR, group_col COLUMN, date_col COLUMN, value_col COLUMN,
-plugins/anofox-forecast/skills/anofox-forecast-detection/SKILL.md	ts_analyze_peak_timing_by(source, group_col, date_col, value_col, period, params) → TABLE
-plugins/anofox-forecast/skills/anofox-forecast-detection/SKILL.md	ts_classify_seasonality_by(source, group_col, date_col, value_col, period DOUBLE) → TABLE
-plugins/anofox-forecast/skills/anofox-forecast-detection/SKILL.md	ts_detect_changepoints_by(source, group_col, date_col, value_col, params) → TABLE
-plugins/anofox-forecast/skills/anofox-forecast-detection/SKILL.md	ts_detect_peaks_by(source, group_col, date_col, value_col, params) → TABLE(group_col, peaks, n_peaks, inter_peak_distances, mean_period)
-plugins/anofox-forecast/skills/anofox-forecast-detection/SKILL.md	ts_detect_periods_by(source VARCHAR, group_col COLUMN, date_col COLUMN, value_col COLUMN,
-plugins/anofox-forecast/skills/anofox-forecast-detection/SKILL.md	ts_detrend_by(source, group_col, date_col, value_col, method) → TABLE
-plugins/anofox-forecast/skills/anofox-forecast-detection/SKILL.md	ts_mstl_decomposition_by(source, group_col, date_col, value_col, params) → TABLE(group_col, trend, seasonal, remainder, periods)
-plugins/anofox-forecast/skills/anofox-forecast-eda/SKILL.md	ts_data_quality(source VARCHAR, unique_id_col COLUMN, date_col COLUMN, value_col COLUMN,
-plugins/anofox-forecast/skills/anofox-forecast-eda/SKILL.md	ts_features_by(source VARCHAR, group_col COLUMN, date_col COLUMN, value_col COLUMN) → TABLE
-plugins/anofox-forecast/skills/anofox-forecast-eda/SKILL.md	ts_stats(source VARCHAR, group_col COLUMN, date_col COLUMN, value_col COLUMN,
-plugins/anofox-forecast/skills/anofox-forecast-eda/SKILL.md	ts_stats_agg(date_col TIMESTAMP, value_col DOUBLE)
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_auto_ensemble_inspect_by(
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_ensemble_inspect_by(
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_forecast(source VARCHAR, date_col COLUMN, target_col COLUMN,
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_forecast_agg(date_col TIMESTAMP, value_col DOUBLE, method VARCHAR, horizon INTEGER, params STRUCT or MAP)
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_forecast_by(
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_forecast_ensemble_by(
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_forecast_exog(source, date_col, target_col, xreg_cols,
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_forecast_exog_by(
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_forecast_panel_by(
-plugins/anofox-forecast/skills/anofox-forecast-models/SKILL.md	ts_forecast_var_by(
 docs/api/09-evaluation-metrics.md	ts_metrics_by(source, date_col, actual_col, forecast_col,
 docs/api/07-forecasting.md	ts_forecast_explain_long_by(source, group_col, date_col, target_col, method, horizon, frequency,

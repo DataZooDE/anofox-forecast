@@ -258,7 +258,8 @@ def select_required_setup(target_text, setup_accum, fixture_names=frozenset()):
             if name in included_names or name in shadowed:
                 continue
             if re.search(r"\b" + re.escape(name) + r"\b", combined):
-                included.append(block_text)
+                if all(bt is not block_text for bt in included):
+                    included.append(block_text)
                 included_names.add(name)
                 needed_text.append(strip_sql_comments(block_text))
                 changed = True
@@ -516,8 +517,13 @@ def main():
             status_counts[status] = status_counts.get(status, 0) + 1
 
             if is_setup_only:
-                name = setup_created_name(block_text)
-                if name:
+                # Register every table/view/macro the block creates, so a later
+                # block can depend on any of them, not only the first.
+                names = CREATE_NAME_RE.findall(strip_sql_comments(block_text))
+                if not names:
+                    name = setup_created_name(block_text)
+                    names = [name] if name else []
+                for name in dict.fromkeys(names):
                     setup_accum.append((name, block_text))
 
     # --- Stale support-file entries (default full scan only) ---
