@@ -189,3 +189,26 @@ DROP TABLE ct_fut;
 
 statement ok
 DROP TABLE ct;
+
+# Only this extension's own functions carry anofox.family (#328): on DuckDB 2.0 the
+# linked json extension registers its functions after the snapshot too.
+query I
+SELECT count(*) FROM (SELECT DISTINCT function_name FROM duckdb_functions()
+WHERE tags['anofox.family'] = 'forecast'
+  AND NOT (function_name LIKE 'ts\_%' ESCAPE '\' OR function_name LIKE '\_ts\_%' ESCAPE '\'
+           OR function_name LIKE 'anofox\_%' ESCAPE '\'));
+----
+0
+
+# Every ts_* function also exists as anofox_fcst_ts_* (#329).
+query I
+SELECT count(*) FROM (SELECT DISTINCT function_name FROM duckdb_functions()
+WHERE function_name LIKE 'ts\_%' ESCAPE '\'
+  AND 'anofox_fcst_' || function_name NOT IN (SELECT function_name FROM duckdb_functions()));
+----
+0
+
+query T
+SELECT anofox_fcst_ts_detrend([1.0, 2, 3, 4, 5, 6], 'linear').method;
+----
+linear

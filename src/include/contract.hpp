@@ -19,6 +19,10 @@ case_insensitive_set_t SnapshotSystemFunctionNames(ExtensionLoader &loader);
 // did (`preexisting` holds it); a second identical overload would fail the load.
 void RegisterContractVersionFunction(ExtensionLoader &loader, const case_insensitive_set_t &preexisting);
 
+// Registers anofox_fcst_<name> for every ts_* scalar, aggregate or table function
+// registered without its alias (#329).
+void RegisterMissingAliases(ExtensionLoader &loader);
+
 // Tags every function this extension registered (except the shared
 // anofox_contract_version()) with anofox.family = 'forecast', and each contract
 // producer with anofox.contract and anofox.output (its schema).
